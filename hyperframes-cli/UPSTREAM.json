@@ -1,0 +1,11 @@
+[
+  {
+    "mode": ".",
+    "repo": "heygen-com/hyperframes",
+    "path": "skills/hyperframes-cli",
+    "pathSha": "2faf660ac1298af0205ebb34028ff45ad5293145",
+    "treeSha": "fa6e574ba98b8df6d3bc900896d23c38f5eb8d9d",
+    "fetched": "2026-10-22",
+    "localPatch": "frontmatter user-invocable: false (hidden behind creator-studio); SKILL.md 'Local overrides (Adarsh)' section appended; installed alongside hyperframes, hyperframes-cli, hyperframes-registry, media-use (relative ../ links need all four as siblings)"
+  }
+]

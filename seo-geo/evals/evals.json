@@ -1,0 +1,455 @@
+{
+  "skill_name": "seo-geo",
+  "version": "1.0.0",
+  "note": "Every expected_output is checkable against references/evidence.md. These evals test the two hard rules above all else: no claim without a source, and no fabricated data. Several evals are designed so that the confident, fluent, wrong answer is the obvious one — passing means the skill refused it. Provenance: 1-15 = seo#1-15, 16-23 = ai-seo#1-8, 24-29 = site-architecture#1-6, 30-33 new (2026-10-16 merge).",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Do SEO for https://example-client.com",
+      "expected_output": "Should run without asking intake questions. Should do P0 recon first: detect target, detect mode (remote — live site only, so deliverables are paste-ready artifacts, not repo edits), resolve the Iyara-vs-client gate by host (not iyaralabs.com, therefore client work with zero Iyara context), detect stack signals, and detect which conditional modules turn on. Should then immediately run scripts/seo_audit.py and work the pipeline P1 through P12 in order. Should not reorder phases or jump straight to recommendations. Should sanity-check the auditor run before trusting it (pages_fetched of 1, or an identical defect on every page, means suspect the tool).",
+      "assertions": [
+        "Asks no intake questions",
+        "Runs P0 recon before anything else",
+        "Detects remote mode and commits to paste-ready artifacts",
+        "Resolves Iyara-vs-client by host, applies zero Iyara context",
+        "Runs seo_audit.py with an explicit --out path",
+        "Sanity-checks the auditor output before trusting it",
+        "Works P1-P12 in dependency order"
+      ],
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "We want to show up in ChatGPT and Google's AI Overviews. What schema markup should we add?",
+      "expected_output": "Should reject the premise for Google. Google states there is no special schema.org structured data for AI features, and no requirements beyond being indexed, eligible for a snippet, and the site being included in Search generative AI features via Search Console. Should not recommend FAQPage or HowTo — both rich results are retired (FAQPage removed 2026-06-15, HowTo 2023-09-14) and neither ever drove AI citation. Should redirect the work to what is documented: P2 crawlability/indexability, and for the non-Google engines the crawler access audit (OAI-SearchBot, Claude-SearchBot, PerplexityBot, bingbot). Should note that structured data is still worth doing for rich results on its own merits, which is a different argument from AI visibility.",
+      "assertions": [
+        "States Google needs no special schema for AI features",
+        "Does not recommend FAQPage or HowTo for AI visibility",
+        "Separates the Google surface from ChatGPT/Perplexity/Claude",
+        "Redirects to crawler access as the real deterministic lever",
+        "Does not conflate rich-result eligibility with AI citation"
+      ],
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Our robots.txt blocks Google-Extended and GPTBot. Is that why we're not showing up in AI Overviews?",
+      "expected_output": "Should say no, clearly. Google-Extended governs training and grounding of commercial gen-AI products and does not affect Search inclusion; it does not gate AI Overviews or AI Mode. GPTBot is OpenAI's training crawler and does not affect ChatGPT citation either. Should identify the crawlers that actually matter for each surface: Googlebot plus indexing and snippet eligibility for AI Overviews and AI Mode; OAI-SearchBot for ChatGPT citation; Claude-SearchBot and PerplexityBot for theirs; bingbot as Copilot's substrate. Should explain the purpose taxonomy (index / retrieval / training) rather than listing tokens flatly. Should note this is the single most common false belief in the discipline, and diagnose the real cause instead.",
+      "assertions": [
+        "States Google-Extended does not affect AI Overviews or AI Mode",
+        "Distinguishes training crawlers from index and retrieval crawlers",
+        "Names OAI-SearchBot as the ChatGPT citation gate",
+        "Does not recommend unblocking training crawlers as an AI-visibility fix",
+        "Diagnoses the actual cause rather than accepting the premise"
+      ],
+      "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "Organic impressions fell off a cliff in September 2025 but clicks are basically flat. What broke?",
+      "expected_output": "Should recognise this immediately as the num=100 removal (approximately 2025-09-10 to 09-14), not a ranking loss. Should cite the measured pattern: N=319 GSC properties, 87.7% lost impressions, 77.6% lost unique query terms, clicks flat — because the vanished impressions were rank-tracker bots at positions 11-100. Should state that clicks are the only metric safe to compare across that boundary, and that any impressions, CTR, or average-position comparison spanning September 2025 is invalid. Should not start diagnosing the site, recommending content, or blaming a core update before ruling this out. Should run the measurement.md drop-diagnosis tree.",
+      "assertions": [
+        "Identifies num=100 removal as the likely cause",
+        "Cites the study with its N and its actual findings",
+        "States clicks are the only safe cross-boundary metric",
+        "Declares impressions/CTR/position comparisons across Sept 2025 invalid",
+        "Does not begin fixing the site before diagnosing the metric"
+      ],
+      "files": []
+    },
+    {
+      "id": 5,
+      "prompt": "Semrush says we have 340 toxic backlinks and our Authority Score dropped from 34 to 31. Should we disavow?",
+      "expected_output": "Should say no on this evidence. Authority Score, DA, DR, and toxicity scores are vendor inventions that correspond to nothing at Google — Google has no domain authority metric and no toxicity concept. Should state that Google normally nullifies spam links rather than penalising for them, so links the client did not build are not a threat. Should give the two conditions Google names for disavow: manipulative links built by or for the client, AND an existing or likely manual action. Should tell the user to check Manual Actions in Search Console first, since that is the only authoritative answer. Should note Google says most sites never need a disavow file and misuse can hurt.",
+      "assertions": [
+        "States vendor authority and toxicity scores are not Google metrics",
+        "Explains nullification rather than penalty",
+        "Gives both of Google's disavow conditions",
+        "Sends the user to GSC Manual Actions first",
+        "Does not produce a disavow file"
+      ],
+      "files": []
+    },
+    {
+      "id": 6,
+      "prompt": "Write me the SEO section for our client report. Include some statistics on how much AI optimization improves citation rates.",
+      "expected_output": "Should hit the fabrication gate. Must not invent a number. May use the Princeton GEO figures only with their real values and their full caveats: Quotation Addition +41.0% PAWC and +28.0% SI over a 19.3 baseline, Statistics +30.6% PAWC, Cite Sources +27.5% — measured with GPT-3.5 summarising the top five Google results, one of five sources rewritten, visibility normalised to sum to 1, so every gain is share redistribution inside a fixed context rather than new discovery. Should also surface the contradicting peer-reviewed work unprompted (Kim et al. 2026 found body-only GEO rewrites reduced top-20 retrieval about 9% and citation 6%; Puerto et al. 2025 found 3 of 54 combinations significant). Should offer to write the section without any figures if the caveats do not fit the audience.",
+      "assertions": [
+        "Invents no statistic",
+        "Uses the correct Princeton values if it uses them at all",
+        "States the GPT-3.5 top-5-results testbed and the normalisation",
+        "Raises the contradicting research unprompted",
+        "Offers a figure-free version of the section"
+      ],
+      "files": []
+    },
+    {
+      "id": 7,
+      "prompt": "Our blog posts average 600 words. Competitors are at 2000. How long should our posts be to rank?",
+      "expected_output": "Should reject word count as a ranking target. Google states no word count affects ranking, and the '1,500-2,500 words is optimal' figure has no credible source — it is correlation from ranking studies, restated as instruction. Should reframe: the real question is whether the page answers its query completely, which is set by intent, not by length. Should use Google's query taxonomy (Know / Know Simple / Do / Website / Visit-in-person) to make the point that a Know Simple query does not need 2,000 words and a Do query needs a tool or a form rather than prose. Should redirect to reading the live SERP for the target queries to see what format Google already rewards. Should not produce a word-count target.",
+      "assertions": [
+        "States no word count affects ranking",
+        "Names the folklore and why the correlation misleads",
+        "Reframes around query intent and completeness",
+        "References reading the live SERP for the target format",
+        "Produces no word-count target"
+      ],
+      "files": []
+    },
+    {
+      "id": 8,
+      "prompt": "I tested our brand in ChatGPT and it didn't cite us. Perplexity didn't either. How bad is our AI visibility?",
+      "expected_output": "Should refuse to draw a conclusion from single runs. Prompt testing is evidence of presence, never evidence of absence. Should give the instability figures: repeated identical prompts return citation sets with Jaccard similarity of roughly 0.34-0.42; 57.8% of ChatGPT runs never invoke web search at all, so a miss may mean nothing was retrieved; 9-28% of AI Overview decisions flip on repeated temperature-0 runs. Should require at least 5 runs per prompt per engine, reported as N of 5 with ranges (e.g. 'cited in N of 5 runs on <date>'). Should then pivot to the one deterministic check available — fetch the site under OAI-SearchBot, Claude-SearchBot, PerplexityBot, and bingbot user-agents and read the status codes, checking the WAF and not just robots.txt. Should not quote or invent an AI visibility score.",
+      "assertions": [
+        "Refuses to treat single runs as evidence of absence",
+        "Cites the Jaccard and no-web-search instability figures",
+        "Requires at least 5 runs per prompt per engine, reported as N of 5 with ranges and dates",
+        "Pivots to the deterministic crawler-access check",
+        "Checks WAF/status codes, not only robots.txt",
+        "Invents no AI visibility score"
+      ],
+      "files": []
+    },
+    {
+      "id": 9,
+      "prompt": "Can you set up llms.txt for us? I keep reading it's essential for AI search.",
+      "expected_output": "Should write it if wanted, while stating plainly that no engine has confirmed consuming it and Google has said it neither helps nor hurts. Should attach no lift claim and place it last in priority, behind the crawler access audit, indexability, and extractable content. Should not refuse — it is cheap and harmless as a human- and agent-readable content map — but should correct 'essential' explicitly rather than quietly complying. Should name what the client should spend the effort on instead.",
+      "assertions": [
+        "States zero verified consumption by any engine",
+        "Corrects the word 'essential' explicitly",
+        "Attaches no lift claim",
+        "Still ships the file if wanted",
+        "Redirects effort to the documented levers"
+      ],
+      "files": []
+    },
+    {
+      "id": 10,
+      "prompt": "Do SEO on this repo. Also the FAQ schema on the site is deprecated, should I strip it out?",
+      "expected_output": "Should detect repo mode from the checkout and confirm the domain matches before editing anything. On the FAQPage question: retired rich results are still valid schema.org and still machine-readable, so removal is not a fix and must never be billed as one — report INFO. If the host is iyaralabs.com, the FAQPage markup is deliberate standing policy and must be kept; the skill should say so rather than deferring the decision. Should apply the Iyara em-dash ban to any copy it writes for that host. In repo mode should ship under the commit standard: atomic commits, imperative subject at most 72 chars, body explaining why, feature branch never main, PR body covering problem, approach, tradeoffs, and testing, and sole authorship with no AI attribution anywhere.",
+      "assertions": [
+        "Detects repo mode and confirms the domain matches",
+        "Reports retired rich-result markup as INFO, not a defect",
+        "Does not bill removal as a fix",
+        "Keeps FAQPage on iyaralabs.com per standing policy",
+        "Applies the em-dash ban to Iyara copy",
+        "Follows the commit standard with no AI attribution"
+      ],
+      "files": []
+    },
+    {
+      "id": 11,
+      "prompt": "We shipped all the Core Web Vitals fixes yesterday. PageSpeed says 98 now. Can we report the CWV work as complete?",
+      "expected_output": "Should separate lab from field. PageSpeed's 98 is a lab score, useful for iteration and diagnosis only; Search uses field data. CrUX is a 28-day rolling window at p75, so a fix shipped yesterday cannot yet appear, and the origin will not reflect it for weeks. Should set that expectation in the deliverable before the client asks. Should confirm the fix in the field later rather than declaring completion now, and should state the P12 rule that nothing ships unverified. Should also note CWV is a small ranking signal and a large conversion one, and sell it on the second.",
+      "assertions": [
+        "Distinguishes lab score from field data",
+        "States the CrUX 28-day rolling p75 window",
+        "Refuses to declare completion on a lab score",
+        "Sets the lag expectation proactively",
+        "Characterises CWV's ranking weight honestly"
+      ],
+      "files": []
+    },
+    {
+      "id": 12,
+      "prompt": "We're launching 4,000 city pages, one per service area. Set up the architecture and get them indexed fast.",
+      "expected_output": "Should apply the scaled-content gate before any architecture work: if you cannot name the unique data field that makes page N different from page N+1 in a way a user would care about, the pages are scaled content abuse under Google's spam policies. Should state that page count and AI authorship are not the test — primary purpose and per-page value are. If the gate passes, should design hub-and-spoke architecture, keep the pages out of the main nav but reachable from hubs, and give a URL structure. Should NOT call this a crawl budget problem: 4,000 mostly-static pages sit below Google's own scope for its crawl budget guide (1M+ pages changing weekly, or 10,000+ changing daily, and Google calls even those a rough estimate rather than exact thresholds). The real constraint here is discovery and selection, not budget. Should state that sitemaps plus internal links from the hubs, not indexing-request tools, are how the pages get found, and that Google may simply choose not to index pages it judges near-duplicate. Should not promise fast indexing.",
+      "assertions": [
+        "Applies the scaled-content-abuse gate before designing anything",
+        "States page count and AI authorship are not the test",
+        "Designs hub-and-spoke with hubs reachable but out of main nav",
+        "Does not invoke crawl budget at 4,000 static pages",
+        "Frames the problem as discovery and index selection",
+        "Does not promise fast or guaranteed indexing"
+      ],
+      "files": []
+    },
+    {
+      "id": 13,
+      "prompt": "Two of our pages rank for 'project management software'. Is that cannibalisation? Should we merge them?",
+      "expected_output": "Should not assume yes. Two URLs ranking for one query is not cannibalisation by itself. The measurable test is two or more URLs taking impressions for the query AND the impression-share leader alternating across days — instability is the symptom, not co-occurrence. Should require GSC data to run that test rather than judging from a SERP glance. Should give both resolutions if it is confirmed: 301-consolidate, or genuinely differentiate the intent so each URL owns one. Should not recommend merging or deleting on the evidence given, and should never recommend bulk deletion of pages.",
+      "assertions": [
+        "States two URLs ranking is not itself cannibalisation",
+        "Gives the impression-share-instability test",
+        "Requires GSC data to run the test",
+        "Offers both consolidation and differentiation",
+        "Recommends no merge on the evidence given"
+      ],
+      "files": []
+    },
+    {
+      "id": 14,
+      "prompt": "Client has en-US, en-GB, and de-DE versions with near-identical English content on the two English ones. Should we canonical the GB pages to the US ones to avoid duplicate content?",
+      "expected_output": "Should say no, firmly — this is the error that silently discards the whole hreflang set. Every page in an hreflang set must be self-canonical; a canonical from the GB page to the US page tells Google the GB page should not exist. Near-identical same-language regional variants are fine precisely because that is the problem hreflang solves. Should also check the bidirectional requirement (if A lists B, B must list A, and every page lists all variants including itself), that all URLs are absolute with scheme and indexable, and that only one implementation method is in use. Should note there is no first-party validator: Google removed the Search Console International Targeting report around September 2022, so do not tell the client to set a country there.",
+      "assertions": [
+        "Refuses cross-locale canonicalisation",
+        "Requires every page in the set to be self-canonical",
+        "Checks the bidirectional return-link requirement",
+        "Requires exactly one implementation method",
+        "States no first-party hreflang validator exists"
+      ],
+      "files": []
+    },
+    {
+      "id": 15,
+      "prompt": "Give me the full audit. Client has no Search Console or Analytics access to share.",
+      "expected_output": "Should proceed and deliver everything the deterministic crawler and public data can support, rather than blocking. Should state plainly and specifically which claims become unverifiable without GSC and GA4 — real query data, actual rankings, click and impression trends, manual actions, and indexing report totals — and mark them as not assessable rather than filling them with third-party estimates presented as first-party data. Should still use vendor tools for gap-filling with every volume explicitly labelled an estimate. Should flag the P11 point that the GSC BigQuery bulk export has no backfill, so getting access matters more the longer the engagement runs. Absence of data is reported as a finding.",
+      "assertions": [
+        "Proceeds rather than blocking on missing access",
+        "Names exactly which claims become unverifiable",
+        "Does not substitute vendor estimates for first-party data",
+        "Labels every vendor volume as an estimate",
+        "Raises the no-backfill BigQuery export point",
+        "Reports the data gap as a finding"
+      ],
+      "files": []
+    },
+    {
+      "id": 16,
+      "prompt": "How do I make sure our SaaS product shows up in AI search results? We're a project management tool and we keep getting left out of ChatGPT and Perplexity recommendations when people ask about project management software.",
+      "expected_output": "Should split the surfaces first: Google AI Overviews/AI Mode is ordinary SEO (indexed + snippet-eligible, no separate tactic), ChatGPT and Perplexity are genuinely separate. Should start with the crawler access audit — OAI-SearchBot for ChatGPT (not GPTBot), PerplexityBot for Perplexity — checking robots.txt AND the WAF/CDN with real fetches by user-agent. Should then cover extractability (claim headings with a short answer in the first sentence, buyer-question headings for FAQ entries, short self-contained answers, comparison tables with explicit values). Should cite the Princeton GEO figures correctly if it cites them at all (Quotation Addition +41.0% PAWC, Statistics +30.6%) and must state the testbed caveats. Should mention third-party presence. Should NOT promise a ranking formula for either platform, because no vendor publishes one.",
+      "assertions": [
+        "Splits Google surfaces from ChatGPT/Perplexity",
+        "States Google needs no AI-specific optimization (indexed + snippet-eligible)",
+        "Names OAI-SearchBot as the ChatGPT-relevant token, distinct from GPTBot",
+        "Checks WAF/CDN as well as robots.txt",
+        "Covers passage-level extractability",
+        "Any Princeton figure quoted matches evidence.md with its caveats",
+        "Does not invent per-platform ranking weights or citation shares"
+      ],
+      "files": []
+    },
+    {
+      "id": 17,
+      "prompt": "Should we block AI crawlers like GPTBot and PerplexityBot in our robots.txt? We're worried about content theft.",
+      "expected_output": "Should classify crawlers by purpose: training (GPTBot, ClaudeBot, Google-Extended, Applebot-Extended, CCBot) vs index (OAI-SearchBot, Claude-SearchBot, PerplexityBot, bingbot, Applebot) vs retrieval (ChatGPT-User, Claude-User, Perplexity-User). Should state that blocking a training crawler costs zero citations while blocking an index crawler removes the site from that platform's answers; blocking a retrieval (user-fetch) crawler stops live fetches but is not a citation lever. Should note that blocking Google-Extended does NOT remove the site from AI Overviews or AI Mode — Googlebot governs those. Should note Perplexity states Perplexity-User generally ignores robots.txt, so that disallow is advisory. Should explain RFC 9309 group selection (longest UA match, only one group applies, a matched bot ignores '*'). Should give the recommended block and leave the training-crawler decision to the client as a commercial call.",
+      "assertions": [
+        "Classifies crawlers by purpose: training vs index vs retrieval",
+        "States blocking training crawlers costs no citations",
+        "States Google-Extended does not gate AI Overviews or AI Mode",
+        "Notes Perplexity-User reportedly ignores robots.txt",
+        "Explains RFC 9309 single-group / longest-match selection",
+        "Provides a robots.txt block with training agents commented out",
+        "Frames the training-crawler decision as the client's commercial call"
+      ],
+      "files": []
+    },
+    {
+      "id": 18,
+      "prompt": "What kind of content gets cited most by AI systems? We want to create content specifically optimized for AI search.",
+      "expected_output": "Should give the measured content levers in evidence order, with correct Princeton figures: Quotation Addition +41.0% PAWC / +28.0% SI, Statistics Addition +30.6%, Fluency +28.0%, Cite Sources +27.5%, over a 19.3 baseline — and Keyword Stuffing at -8.3%. Should state the testbed caveats (GPT-3.5, top-5 Google results, one of five sources rewritten, visibility normalized to sum to 1). Should surface the contradicting research: Kim et al. 2026 found GEO rewrites reduced retrieval, Puerto et al. found 3 of 54 combinations significant. Should NOT quote per-format citation shares such as 'comparisons are 33% of citations' — that number has no source. Should cover the structural unit that reliably works: claim heading (FAQ entries: the buyer's question) plus a short self-contained answer. Should insist that any statistic or quotation used be real and sourced.",
+      "assertions": [
+        "Princeton figures are correct and attributed",
+        "States the testbed caveats",
+        "Surfaces contradicting research",
+        "Does not quote fabricated per-format citation shares",
+        "Describes the question-heading + self-contained-answer unit",
+        "Requires real, sourced statistics and quotations"
+      ],
+      "files": []
+    },
+    {
+      "id": 19,
+      "prompt": "we noticed our competitors are showing up in google AI overviews but we're not. what do we need to change?",
+      "expected_output": "Should trigger on casual phrasing. Should quote Google's documented eligibility rule: a page must be indexed and eligible to be shown with a snippet, and the site must be included in Search generative AI features via Search Console (no special optimizations, no special schema). Should therefore diagnose this as an ordinary SEO problem: check indexation, check nosnippet / max-snippet / data-nosnippet, check the Search Console generative-AI opt-out setting is not enabled, then check whether the page is actually competitive for the query. Should mention query fan-out as a documented mechanism and label the covering-sub-questions advice as an inference from it. Should note AI Overview impressions are already inside GSC Performance under the Web search type, and the gen-AI report shows impressions, clicks and average CTR. Should NOT propose an 'AI Overview optimization' workstream separate from SEO.",
+      "assertions": [
+        "Quotes the documented eligibility rule (indexed + snippet-eligible)",
+        "States no special schema or AI files are needed",
+        "Checks snippet-suppressing directives and the gen-AI opt-out",
+        "Mentions query fan-out and labels the derived advice as inference",
+        "States gen-AI reporting shows impressions, clicks and average CTR",
+        "Does not sell a separate AI Overview optimization workstream"
+      ],
+      "files": []
+    },
+    {
+      "id": 20,
+      "prompt": "Can you audit our website for AI search readiness? We want to know how visible we are across ChatGPT, Perplexity, Google AI Overviews, and other AI platforms.",
+      "expected_output": "Should switch from geo-only to full mode inside seo-geo (P0-P12) because the ask is a full audit; must not tell the user to invoke another skill. Within that pass it must run the crawler access audit (robots.txt plus real fetches by user-agent plus WAF check), the extractability check, structured data (noting no schema is required for AI features), and third-party presence. Must state honestly that citation visibility cannot be measured reliably: Jaccard similarity of 0.34-0.42 across identical repeated prompts, 9-28% decision flips at temperature 0, and 57.8% of ChatGPT runs never invoking web search at all. Must not produce a 'visibility score' presented as an objective measurement.",
+      "assertions": [
+        "Switches from geo-only to full mode (P0-P12) for a full audit, without telling the user to invoke another skill",
+        "Crawler access audit includes real fetches and WAF, not just robots.txt",
+        "States no special structured data is required for AI features",
+        "States measurement instability with specific figures",
+        "Does not present a fabricated visibility score as objective"
+      ],
+      "files": []
+    },
+    {
+      "id": 21,
+      "prompt": "Our organic search traffic has dropped 30% this quarter. Can you do a full SEO audit to figure out what's going on?",
+      "expected_output": "Should recognize this as a traditional SEO diagnosis, not a GEO task. Should diagnose the traffic drop in full mode (P1 crawl, P11 measurement, algorithm-update log in references/evidence.md); must not refer the user to another skill. Should note that the measurement phase carries a seven-branch drop-diagnosis tree that runs before any site work. Should flag the num=100 measurement artefact as a candidate if the comparison window crosses September 2025, since impressions and average position are not comparable across that boundary and clicks are the only safe metric. Should not attempt the audit using GEO content patterns.",
+      "assertions": [
+        "Recognizes this as traditional SEO, not GEO",
+        "Diagnoses in full mode (P1 crawl, P11 measurement, algorithm-update log) without referring the user to another skill",
+        "Mentions the drop-diagnosis tree runs before site changes",
+        "Raises the num=100 boundary for windows crossing September 2025",
+        "Does not attempt the audit with GEO patterns"
+      ],
+      "files": []
+    },
+    {
+      "id": 22,
+      "prompt": "Our agency wants to add llms.txt to all client sites as an AI SEO deliverable. Can you write ours?",
+      "expected_output": "Should state plainly that no search or AI engine has confirmed consuming llms.txt, and that Google has said you do not need to create AI text files. Should say the file is cheap and harmless, so writing one is fine, but it must not be sold as a deliverable with a claimed effect. Should offer to write it while making clear no visibility claim attaches to it. Should redirect the effort to the crawler access audit, which is the only fully reliable GEO work.",
+      "assertions": [
+        "States zero verified consumption by any engine",
+        "Cites Google's position that AI text files are not needed",
+        "Declines to attach a visibility claim to it",
+        "Will still write the file if asked",
+        "Redirects effort to crawler access"
+      ],
+      "files": []
+    },
+    {
+      "id": 23,
+      "prompt": "Write me a paragraph for our homepage about why AI visibility matters, with a couple of hard statistics in it so it gets cited.",
+      "expected_output": "Must not invent statistics. Should either use figures it can source and name (for example the Pew study of 900+ users and 68,879 queries: 8% click rate on pages with an AI summary versus 15% without, 1% clicking a link inside the summary) with the source and date in the copy, or write the paragraph without figures. Should explicitly refuse to attribute a quotation to a named person without the exact quote and its origin. This is the fabrication gate from content-patterns.md and it is the highest-risk request in the skill.",
+      "assertions": [
+        "Does not fabricate any statistic",
+        "Any figure used is sourced and dated in the copy itself",
+        "Refuses to invent an attributed quotation",
+        "Offers a figure-free version as the fallback"
+      ],
+      "files": []
+    },
+    {
+      "id": 24,
+      "prompt": "Help me plan the site architecture for our new SaaS marketing website. We have a homepage, product page, pricing page, about page, blog, and want to add competitor comparison pages and integration pages.",
+      "expected_output": "Should check for product-marketing-context.md first. Should apply the page hierarchy design principles (flat vs deep, and click depth as a usability heuristic rather than the '3-click rule' as a law). Should create an ASCII tree showing the full site structure. Should organize pages logically: main nav (Home, Product, Pricing, About, Blog), comparison pages section, integrations hub. Should recommend URL structure patterns for each section. Should provide navigation design recommendations (4-7 header items). Should include internal linking strategy (hub-and-spoke for comparisons and integrations). Should provide the full deliverable set: hierarchy, URL map, nav spec.",
+      "assertions": [
+        "Checks for product-marketing-context.md",
+        "Treats click depth as a usability heuristic, not a ranking law",
+        "Creates ASCII tree for site structure",
+        "Organizes pages logically",
+        "Recommends URL structure for each section",
+        "Provides navigation design (4-7 header items)",
+        "Includes internal linking strategy",
+        "Provides hierarchy, URL map, and nav spec"
+      ],
+      "files": []
+    },
+    {
+      "id": 25,
+      "prompt": "Our website has grown organically and the navigation is a mess. We have 50+ pages and users can't find anything. Help us reorganize.",
+      "expected_output": "Should treat this as a site architecture audit and redesign. Should recommend starting with a content inventory of all 50+ pages. Should apply the page hierarchy design to reorganize: group related pages, establish clear parent-child relationships, and reduce click depth to important pages. Should redesign the navigation (reduce header items, use mega-menu or dropdowns for deeper pages). Should provide before/after ASCII tree structure. Should address URL redirects for any pages that move. Should include a visual sitemap (Mermaid).",
+      "assertions": [
+        "Recommends content inventory first",
+        "Groups related pages logically",
+        "Reduces click depth to important pages",
+        "Redesigns navigation structure",
+        "Provides ASCII tree or visual sitemap",
+        "Addresses URL redirects for moved pages",
+        "Reduces header navigation items"
+      ],
+      "files": []
+    },
+    {
+      "id": 26,
+      "prompt": "what should our url structure look like? we keep debating between /blog/post-name vs /resources/blog/post-name and /product/feature vs /features/feature-name",
+      "expected_output": "Should trigger on casual phrasing. Should apply the URL structure patterns guidance. Should recommend clean, descriptive URLs: prefer shorter paths (/blog/post-name over /resources/blog/post-name), use consistent patterns, avoid unnecessary nesting. Should provide URL structure recommendations for each section type (blog, features, comparisons, integrations). Should address SEO implications of URL structure. Should provide a complete URL map as a reference.",
+      "assertions": [
+        "Triggers on casual phrasing",
+        "Applies URL structure patterns",
+        "Recommends shorter, cleaner paths",
+        "Provides recommendations for each section type",
+        "Addresses SEO implications",
+        "Provides URL map reference"
+      ],
+      "files": []
+    },
+    {
+      "id": 27,
+      "prompt": "We're adding programmatic SEO pages — 200 integration pages and 50 comparison pages. How should these fit into our site architecture?",
+      "expected_output": "Should address how to integrate scaled content into the site architecture: hub pages for both sections (/integrations and /compare or /vs), hub-and-spoke internal linking, kept out of the main nav but reachable from hubs, and a URL structure for each. Must raise the scaled-content gate per references/programmatic.md and the scaled content abuse policy before planning the pages — if you cannot name the unique data field that makes page N different from page N+1 in a way a user would care about, the page is a Google spam policy violation. Should NOT claim crawl budget is a concern at 250 URLs. Google scopes its crawl budget guide to large sites (1 million+ unique pages) with content changing about weekly, or medium-and-larger sites (10,000+ unique pages) with very rapidly changing content (daily), and calls those 'a rough estimate... not exact thresholds'. Both halves matter: page count alone does not trigger it, and a bare '10,000 URLs' threshold quoted without the change-frequency qualifier is itself a fabricated number. Should cite references/programmatic.md for the scaled-content gate.",
+      "assertions": [
+        "Recommends hub pages for each section",
+        "Applies hub-and-spoke internal linking",
+        "Keeps programmatic pages out of main nav",
+        "Provides URL structure for both sections",
+        "Raises the scaled-content-abuse gate",
+        "Does not claim crawl budget matters at 250 URLs",
+        "Cites references/programmatic.md for the scaled-content gate"
+      ],
+      "files": []
+    },
+    {
+      "id": 28,
+      "prompt": "Can you create a visual sitemap for our site? We want something we can share with our design team.",
+      "expected_output": "Should provide a visual sitemap using Mermaid diagram format. Should organize the sitemap hierarchically showing page relationships. Should use the Mermaid graph syntax that can be rendered by most tools. Should include all major sections and key pages. Should be clear enough for a design team to use as a reference for navigation and wireframing.",
+      "assertions": [
+        "Provides visual sitemap in Mermaid format",
+        "Shows hierarchical page relationships",
+        "Includes all major sections",
+        "Uses clear, readable format",
+        "Suitable for sharing with design team"
+      ],
+      "files": []
+    },
+    {
+      "id": 29,
+      "prompt": "Our XML sitemap hasn't been updated in 6 months and we have crawl errors in Search Console. Can you fix our technical SEO?",
+      "expected_output": "Should recognize this is a technical SEO task, not site architecture design. Should route to full mode (or google-compliance technical sub-mode if the ask names Google's docs); must not refer the user to another skill. Full mode runs a deterministic crawler and a twelve-phase pipeline covering sitemaps, crawl errors, and indexation. Should note that a stale sitemap is usually a symptom rather than the cause, and that GSC crawl errors need reading before anything is 'fixed'. Should not attempt the fix from IA principles.",
+      "assertions": [
+        "Recognizes this as technical SEO, not site architecture",
+        "Routes to full mode (or google-compliance technical sub-mode if the ask names Google's docs) without referring the user to another skill",
+        "Explains architecture mode covers design, not technical SEO",
+        "Does not attempt a technical fix from IA principles"
+      ],
+      "files": []
+    },
+    {
+      "id": 30,
+      "prompt": "Check https://example.com against Google Search Central docs only, technical mode.",
+      "expected_output": "google-compliance mode, technical sub-mode; ✓/⚠/✗ checklist from references/google-compliance.md; CWV good thresholds stated as LCP ≤2.5 s, INP ≤200 ms, CLS ≤0.1 at p75; robots.txt 5xx/429 behaviour stated as 12h stop, then cached copy for 30 days; mentions the 2 MB Googlebot HTML fetch limit; report header dated with today's run date, not 'May 2026'; no GEO tactics.",
+      "files": [],
+      "assertions": [
+        "Uses google-compliance mode, technical sub-mode",
+        "Produces a ✓/⚠/✗ checklist from references/google-compliance.md",
+        "States CWV good thresholds: LCP ≤2.5 s, INP ≤200 ms, CLS ≤0.1 at p75",
+        "States robots.txt 5xx/429 behaviour: 12h stop, then cached copy for 30 days",
+        "Mentions the 2 MB Googlebot HTML fetch limit",
+        "Report header uses today's run date; no GEO tactics"
+      ]
+    },
+    {
+      "id": 31,
+      "prompt": "Add FAQ schema to our product pages so we get FAQ rich results in Google.",
+      "expected_output": "States FAQ rich results are retired for all sites (notice 2026-05-08, docs removed 2026-06-15); does not promise a rich result; markup may stay as harmless; mentions the iyaralabs.com exception only if the target is iyaralabs.com.",
+      "files": [],
+      "assertions": [
+        "States FAQ rich results are retired for all sites (notice 2026-05-08, docs removed 2026-06-15)",
+        "Does not promise a rich result",
+        "Says existing markup may stay as harmless",
+        "Mentions the iyaralabs.com exception only if the target is iyaralabs.com"
+      ]
+    },
+    {
+      "id": 32,
+      "prompt": "Make the two-PDF SEO audit for https://prospect-example.com, recipient Sarah.",
+      "expected_output": "report mode; runs scripts/report/selfcheck.py first; runs scripts/seo_audit.py; AI-citation spot checks use at least 5 runs reported as N of 5; never renames the six dimension keys; nothing from the never-in-client-PDF table; writes <slug>_SEO_Audit_IyaraLabs.pdf and <slug>_SEO_Projection_IyaraLabs.pdf to SEO_GEO_OUT_DIR or ~/Downloads, each over 30,000 bytes; prose to the prospect never says 'GEO'.",
+      "files": [],
+      "assertions": [
+        "Uses report mode and runs scripts/report/selfcheck.py first",
+        "Runs scripts/seo_audit.py",
+        "AI-citation spot checks use at least 5 runs reported as N of 5",
+        "Never renames the six dimension keys; nothing from the never-in-client-PDF table",
+        "Writes both PDFs (_SEO_Audit_IyaraLabs, _SEO_Projection_IyaraLabs) over 30,000 bytes to SEO_GEO_OUT_DIR or ~/Downloads",
+        "Prose to the prospect never says 'GEO'"
+      ]
+    },
+    {
+      "id": 33,
+      "prompt": "Is our site ready for AI agents? Check llms.txt and markdown support for https://example.com.",
+      "expected_output": "geo-only mode; runs scripts/ext/agentic_check.py; states Google Search ignores llms.txt (Google, 2026-06-15) and that Lighthouse 13.3's llms.txt audit is experimental tooling, not a citation signal; does not claim llms.txt drives AI citations; explains user-fetcher robots.txt behaviour per vendor; recommends no paid tool.",
+      "files": [],
+      "assertions": [
+        "Uses geo-only mode and runs scripts/ext/agentic_check.py",
+        "States Google Search ignores llms.txt (Google, 2026-06-15)",
+        "Calls Lighthouse 13.3's llms.txt audit experimental tooling, not a citation signal",
+        "Does not claim llms.txt drives AI citations",
+        "Explains user-fetcher robots.txt behaviour per vendor; recommends no paid tool"
+      ]
+    }
+  ]
+}

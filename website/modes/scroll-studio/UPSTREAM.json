@@ -1,0 +1,7 @@
+{
+  "repo": "https://github.com/scrolltide/ai-studio-skill",
+  "path": "skills/scrolltide-ai-studio",
+  "commit": "c8f31ea93ee21ffc1531f7acdcc9a76d9775f062",
+  "vendored": "2026-12-15",
+  "local_changes": "SKILL.md replaced by GUIDE.md (spine integration, credits dropped); checks.md shell fence and run path. library/*.md unchanged (byte-identical, lock-checked upstream)."
+}

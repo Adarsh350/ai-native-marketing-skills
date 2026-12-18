@@ -1,0 +1,29 @@
+.root { position: relative; isolation: isolate; overflow: hidden; }
+.plate, .sweep, .shade { position: absolute; inset: 0; pointer-events: none; }
+.plate > * { width: 100%; height: 100%; object-fit: cover; }
+.content { position: relative; }
+
+/* The rest state is a lit still: it is what no-JS, reduced motion and saveData see. */
+.sweep {
+  background: linear-gradient(var(--sweep-angle), transparent calc(50% - var(--sweep-band) / 2), var(--sweep-color) 50%, transparent calc(50% + var(--sweep-band) / 2)); /* slop-ok: S30 signature, the light pass, not a surface gradient */
+  mix-blend-mode: var(--sweep-blend);
+  opacity: var(--sweep-rest);
+  transform: translateX(0);
+}
+/* One pass: rest -> left -> right -> rest. Both ends equal the rest state, so nothing snaps at the start, between passes or at the end. */
+[data-run='on'] .sweep { animation: fsm-sweep var(--sweep-ms) ease-in-out var(--sweep-iter); }
+@keyframes fsm-sweep {
+  0%, 100% { transform: translateX(0); opacity: var(--sweep-rest); }
+  25% { transform: translateX(calc(var(--sweep-travel) * -1)); opacity: 1; }
+  75% { transform: translateX(var(--sweep-travel)); opacity: 1; }
+}
+
+/* static legibility gradient */
+.shade { background: linear-gradient(0deg, var(--shade) 0%, transparent 65%); } /* slop-ok: S30 scrim, legibility over the plate */
+
+@media (prefers-reduced-motion: reduce) {
+  .sweep { animation: none !important; }
+}
+@media (forced-colors: active) {
+  .sweep, .shade { display: none; }
+}

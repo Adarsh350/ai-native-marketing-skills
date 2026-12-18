@@ -1,0 +1,3 @@
+[
+  {"mode": ".", "repo": "vercel-labs/agent-desktop", "path": "skills/agent-desktop", "pathSha": "255e993c03efd24936fdf02575416e95858a5ec0", "fetched": "2026-11-03", "commit": "d3dc190afbf34cd2377252398ddd5c30efbd093a", "note": "SKILL.md only; references served by the binary via skills get desktop <ref>"}
+]

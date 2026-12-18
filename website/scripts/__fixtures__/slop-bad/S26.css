@@ -1,0 +1,2 @@
+.card { box-shadow: 0 0 24px rgba(212, 169, 78, 0.6); }
+.cta { @apply shadow-primary/30; }

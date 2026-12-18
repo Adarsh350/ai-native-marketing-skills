@@ -1,0 +1,6 @@
+.env
+state/
+testing/
+references/story-bank.md
+*.png
+__pycache__/

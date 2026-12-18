@@ -1,0 +1,11 @@
+[
+  {
+    "mode": ".",
+    "repo": "heygen-com/hyperframes",
+    "path": "skills/media-use",
+    "pathSha": "2faf660ac1298af0205ebb34028ff45ad5293145",
+    "treeSha": "3d12ce2c00ff80ea4bfb2a067eca515c6052748b",
+    "fetched": "2026-10-22",
+    "localPatch": "frontmatter user-invocable: false (hidden behind creator-studio); python3->python in audio/references/captions/motion.md; SKILL.md 'Local overrides (Adarsh)' section appended; installed alongside hyperframes, hyperframes-cli, hyperframes-registry, media-use (relative ../ links need all four as siblings)"
+  }
+]

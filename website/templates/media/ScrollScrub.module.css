@@ -1,0 +1,43 @@
+.box {
+  position: relative;
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.poster,
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.poster {
+  object-fit: cover;
+}
+
+/* hidden until frame 1 is drawn, so the poster is never replaced by a blank canvas */
+.canvas {
+  opacity: 0;
+}
+
+.box[data-ready] .canvas {
+  opacity: 1;
+}
+
+/* reduced motion: a still, no scroll length, no pinning */
+@media (prefers-reduced-motion: reduce) {
+  .box {
+    height: auto !important;
+  }
+
+  .stage {
+    position: relative;
+  }
+}

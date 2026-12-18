@@ -1,0 +1,40 @@
+[
+  {
+    "mode": "cro",
+    "repo": "coreyhaines31/marketingskills",
+    "path": "skills/cro",
+    "pathSha": "d9fcfab83f6fe2dc3e365f8bb1466b010316518f",
+    "fetched": "2026-12-12",
+    "keep": [
+      "scripts/conversion_audit.py"
+    ]
+  },
+  {
+    "mode": "popups",
+    "repo": "coreyhaines31/marketingskills",
+    "path": "skills/popups",
+    "pathSha": "6d123b4fae5f9160005f75a8870349e4df5a31aa",
+    "fetched": "2026-11-14"
+  },
+  {
+    "mode": "signup",
+    "repo": "coreyhaines31/marketingskills",
+    "path": "skills/signup",
+    "pathSha": "d9fcfab83f6fe2dc3e365f8bb1466b010316518f",
+    "fetched": "2026-12-12"
+  },
+  {
+    "mode": "onboarding",
+    "repo": "coreyhaines31/marketingskills",
+    "path": "skills/onboarding",
+    "pathSha": "d9fcfab83f6fe2dc3e365f8bb1466b010316518f",
+    "fetched": "2026-12-12"
+  },
+  {
+    "mode": "paywalls",
+    "repo": "coreyhaines31/marketingskills",
+    "path": "skills/paywalls",
+    "pathSha": "71b8044dc40df7878563e297f77d0241d99d8795",
+    "fetched": "2026-11-21"
+  }
+]

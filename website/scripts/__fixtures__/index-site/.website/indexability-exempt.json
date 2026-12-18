@@ -1,0 +1,7 @@
+[
+  {
+    "route": "/members",
+    "reason": "F3 gated route, public teaser only",
+    "noindex": true
+  }
+]

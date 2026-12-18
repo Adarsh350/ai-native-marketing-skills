@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /members
+
+Sitemap: {{ORIGIN}}/sitemap.xml

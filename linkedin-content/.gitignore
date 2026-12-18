@@ -1,0 +1,8 @@
+.env
+state/
+testing/
+config/targets.csv
+references/story-bank.md
+references/playbook.md
+*.png
+__pycache__/

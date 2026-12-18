@@ -1,0 +1,9 @@
+{
+  "repo": "https://github.com/Aaryan1524/Visualize.git",
+  "commit": "b4811cfd3c1b7ebb3907979a22be6879c86052d2",
+  "version": "4.0.0",
+  "license": "MIT",
+  "vendored": "2026-12-15",
+  "layout": "Engine is NOT vendored into this folder: scripts/setup.mjs clones it at `commit` into %LOCALAPPDATA%\\visualize (override with $env:VISUALIZE_HOME) and runs pnpm install --frozen-lockfile. This folder holds only the routing guide, the setup script and the MIT licence.",
+  "update": "Bump `commit`, re-run the security scan in skill-install on the diff, then node scripts/setup.mjs."
+}

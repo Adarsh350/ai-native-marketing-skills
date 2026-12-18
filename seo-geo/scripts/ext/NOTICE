@@ -1,0 +1,109 @@
+seo-geo third-party notices
+===========================
+
+1. AgriciDaniel/claude-seo
+--------------------------
+Repository: https://github.com/AgriciDaniel/claude-seo
+Commit:     4b99de2f7de7e7d5247042e5fb5b4ea9368ef734 (2026-10-05)
+Licence:    MIT
+
+Derived files:
+  scripts/ext/agentic_check.py
+  scripts/ext/pagespeed_check.py
+  scripts/ext/crux_history.py
+  scripts/ext/lcp_subparts.py
+  scripts/ext/drift_baseline.py
+  scripts/ext/drift_compare.py
+  scripts/ext/schema_ecommerce_validate.py
+  scripts/ext/commoncrawl_graph.py
+  scripts/ext/_common.py (function signatures follow scripts/url_safety.py)
+  references/agent-readiness.md
+  references/programmatic.md (method and gate thresholds)
+  references/measurement.md "Drift monitoring" (condensed comparison rules)
+
+MIT License
+
+Copyright (c) 2026 agricidaniel
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+2. coreyhaines31/marketingskills
+--------------------------------
+Repository: https://github.com/coreyhaines31/marketingskills
+Commit:     365b412152b9542499ca1439426f7fc3cc92bb65
+Licence:    MIT
+
+Derived files:
+  references/programmatic.md (condensed playbooks)
+  references/authority.md "Community and UGC presence" section
+
+MIT License
+
+Copyright (c) 2025 Corey Haines
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+3. Modifications made to the upstream code and text
+---------------------------------------------------
+- Imports swapped to scripts/ext/_common.py (the claude-seo url_safety.py and google_auth.py modules are not shipped).
+- DNS pinning reduced to resolve-then-check (validate_url_strict); redirects are followed manually and each hop is re-validated.
+- Cache directory renamed to ~/.cache/seo-geo/<name>.
+- Drift fetch and parse run in-process through _common.fetch_html / _common.parse_page.
+- Core Web Vitals "good" boundaries use <= (LCP 2.5 s, INP 200 ms, CLS 0.1 at p75; web.dev/articles/vitals).
+- A --selftest mode was added to every script (offline, no network).
+- Crawler constants and user-agent tokens were aligned to references/geo.md as of 2026-10-16.
+
+
+4. Method reference, no code copied
+-----------------------------------
+eliasdabbas/advertools (logs.py) is cited as a method reference for scripts/ext/ai_crawler_logs.py only.
+Licence: MIT. No advertools code was copied.
+
+
+5. Other attributions kept elsewhere
+------------------------------------
+The open-seo MIT attribution stays in references/data-tools.md and is listed here by pointer only.
+
+
+6. First-party material
+-----------------------
+The report-mode scripts, assets and references (scripts/report/, assets/, references/report/) come from the
+first-party seo-geo-report skill, which declared:
+  license: MIT
+  author:  adarsh
+  version: 2.0.0 (updated 2026-07-27)
+This is first-party work and is not third-party code.

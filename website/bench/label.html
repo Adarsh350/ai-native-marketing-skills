@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Website bench labelling</title>
+<style>
+:root { --bg:#f6f5f2; --fg:#1b1b1a; --mut:#6b6a66; --card:#fff; --line:#d9d6cf; --acc:#1f5eff; --bad:#b3261e; }
+@media (prefers-color-scheme: dark) { :root { --bg:#151514; --fg:#ecebe7; --mut:#9b9a94; --card:#1f1f1d; --line:#34332f; --acc:#7aa2ff; --bad:#ff8a80; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.45 system-ui,sans-serif; padding-bottom:150px; }
+header { position:sticky; top:0; z-index:5; background:var(--card); border-bottom:1px solid var(--line); padding:10px 16px; display:flex; gap:16px; align-items:baseline; }
+#prog { font-weight:600; } #msg { color:var(--bad); }
+main { padding:16px; max-width:1500px; margin:0 auto; }
+h2 { margin:0 0 4px; font-size:16px; } .what { color:var(--mut); margin:0 0 12px; }
+.cols { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); gap:16px; align-items:start; }
+.pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; align-items:start; }
+.side { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:10px; }
+.stack img { display:block; width:100%; height:auto; border:1px solid var(--line); margin-bottom:8px; }
+.mgrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; } .mgrid img { margin:0; }
+.lbl { color:var(--mut); font-size:12px; text-transform:uppercase; letter-spacing:.06em; margin:8px 0 4px; }
+footer { position:fixed; left:0; right:0; bottom:0; background:var(--card); border-top:1px solid var(--line); padding:10px 16px; display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+button { font:inherit; padding:8px 14px; border:1px solid var(--line); background:var(--bg); color:var(--fg); border-radius:6px; cursor:pointer; }
+button.on { border-color:var(--acc); outline:2px solid var(--acc); }
+textarea { flex:1 1 280px; min-height:40px; font:inherit; background:var(--bg); color:var(--fg); border:1px solid var(--line); border-radius:6px; padding:6px; }
+kbd { border:1px solid var(--line); border-radius:4px; padding:0 5px; font-size:12px; }
+@media (max-width:900px) { .cols, .pair { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header><span id="prog"></span><span id="msg" role="status"></span></header>
+<main id="main"></main>
+<footer id="foot"></footer>
+<script>
+'use strict';
+const $ = (s) => document.querySelector(s);
+const NAMES = { 1: 'weak', 2: 'acceptable', 3: 'excellent' };
+let M, L, items = [], sides = {}, i = 0, choice = null, busy = false; // busy: a save is in flight, input is ignored
+
+function mulberry32(a) { return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function shuffle(a, r) { a = [...a]; for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(r() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; } return a; }
+const done = (it) => !!(it.t === 'page' ? L.pages[it.id] : it.t === 'repeat' ? L.repeats[it.id] : L.pairs[it.id]);
+const what = (id) => M.pages.find((p) => p.id === id).what;
+
+function tiles(id) {
+  const box = document.createElement('div');
+  const img = (v, n) => { const e = document.createElement('img'); e.src = `/img/${id}/${v}-${n}.png`; e.alt = `${v} screen ${n}`; e.onerror = () => e.remove(); return e; };
+  const d = document.createElement('div'); d.className = 'stack';
+  const m = document.createElement('div'); m.className = 'stack mgrid';
+  for (let n = 1; n <= 4; n++) { d.append(img('desktop', n)); m.append(img('mobile', n)); }
+  const l1 = document.createElement('div'); l1.className = 'lbl'; l1.textContent = 'desktop 1440';
+  const l2 = document.createElement('div'); l2.className = 'lbl'; l2.textContent = 'mobile 390';
+  box.append(l1, d, l2, m); return box;
+}
+function el(tag, text, attrs = {}) { const e = document.createElement(tag); if (text) e.textContent = text; Object.assign(e, attrs); return e; }
+
+function render() {
+  const main = $('#main'), foot = $('#foot'); main.replaceChildren(); foot.replaceChildren(); choice = null; $('#msg').textContent = '';
+  const answered = items.filter(done).length; $('#prog').textContent = `${Math.min(answered, items.length)} / ${items.length}`;
+  if (i >= items.length) { const j = items.findIndex((x) => !done(x)); if (j >= 0) { i = j; return render(); } } // never claim "All labelled" while something is unlabelled
+  if (i >= items.length) { main.append(el('h2', 'All labelled.'), el('p', 'Close this tab and press Ctrl+C in the terminal.', { className: 'what' })); foot.append(btn('Back', prev)); return; }
+  const it = items[i], mine = it.t === 'page' ? L.pages[it.id] : it.t === 'repeat' ? L.repeats[it.id] : L.pairs[it.id];
+  if (it.t === 'pair') {
+    const [left, right] = sides[it.id], row = el('div', '', { className: 'pair' });
+    for (const [tag, id] of [['Left', left], ['Right', right]]) { const s = el('div', '', { className: 'side' }); s.append(el('h2', tag), el('p', what(id), { className: 'what' }), tiles(id)); row.append(s); }
+    main.append(el('h2', 'Which is the better-made website?'), row);
+    foot.append(btn('Back', prev), btn('Left better  ←', () => pick(left)), btn('Tie  ↓', () => pick('tie')), btn('Right better  →', () => pick(right)), el('span', 'Judge craft: hierarchy, type, colour, specific copy, phone design.'));
+  } else {
+    const wrap = el('div'); wrap.append(el('h2', 'How good is this website?'), el('p', what(it.id), { className: 'what' }), tiles(it.id)); main.append(wrap);
+    const ta = el('textarea', '', { placeholder: 'Reason (optional). Enter confirms, Shift+Enter for a new line.', value: mine?.reason ?? '' }); ta.id = 'reason';
+    foot.append(btn('Back', prev), ...[1, 2, 3].map((n) => { const b = btn(`${n} ${NAMES[n]}`, () => setChoice(n)); b.dataset.n = n; return b; }), ta, btn('Enter: confirm', confirm));
+    const cur = Object.keys(NAMES).find((n) => NAMES[n] === (mine?.label)); if (cur) setChoice(+cur);
+    ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); confirm(); } });
+  }
+  scrollTo(0, 0);
+}
+function btn(t, f) { return el('button', t, { onclick: () => { if (!busy) f(); }, type: 'button' }); }
+function setChoice(n) { choice = n; document.querySelectorAll('footer button[data-n]').forEach((b) => b.classList.toggle('on', +b.dataset.n === n)); }
+
+async function save() {
+  L.corpus = M.version;
+  try {
+    const r = await fetch('/labels', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(L) });
+    if (!r.ok) { const j = await r.json().catch(() => ({})); $('#msg').textContent = 'Save failed: ' + (j.errors || [r.status]).join('; '); return false; }
+    return true;
+  } catch (e) { $('#msg').textContent = 'Save failed: ' + e.message; return false; }
+}
+async function commit(apply) { if (busy) return; busy = true; const snap = JSON.stringify(L); apply(); try { if (await save()) { i++; render(); } else L = JSON.parse(snap); } finally { busy = false; } }
+function confirm() {
+  const it = items[i]; if (!it || it.t === 'pair') return;
+  if (!choice) { $('#msg').textContent = 'Press 1, 2 or 3 first.'; return; }
+  const label = NAMES[choice], reason = ($('#reason').value || '').trim().slice(0, 1000), at = new Date().toISOString();
+  commit(() => { if (it.t === 'page') L.pages[it.id] = { label, reason, at }; else L.repeats[it.id] = { label, at }; });
+}
+function pick(p) { const it = items[i]; commit(() => { L.pairs[it.id] = { pick: p, left: sides[it.id][0], at: new Date().toISOString() }; }); }
+function prev() { if (!busy && i > 0) { i--; render(); } }
+
+document.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'TEXTAREA' || e.ctrlKey || e.metaKey || e.altKey) return;
+  const it = items[i]; if (!it || busy) return;
+  if (it.t === 'pair') { if (e.key === 'ArrowLeft') pick(sides[it.id][0]); else if (e.key === 'ArrowRight') pick(sides[it.id][1]); else if (e.key === 'ArrowDown') { e.preventDefault(); pick('tie'); } }
+  else if (NAMES[e.key]) setChoice(+e.key);
+  else if (e.key === 'Enter') confirm();
+});
+
+(async () => {
+  try {
+    M = await (await fetch('/corpus.json')).json(); L = await (await fetch('/labels.json')).json();
+    for (const k of ['pages', 'pairs', 'repeats']) L[k] ||= {};
+    const r = mulberry32(M.seed ?? 1);
+    items = shuffle([...M.pages.map((p) => ({ t: 'page', id: p.id })), ...M.repeats.map((id) => ({ t: 'repeat', id })), ...M.pairs.map((p) => ({ t: 'pair', id: p.id }))], r);
+    for (const p of M.pairs) sides[p.id] = r() < 0.5 ? [p.a, p.b] : [p.b, p.a]; // sides randomised, fixed per seed
+    i = items.findIndex((it) => !done(it)); if (i < 0) i = items.length;
+    render();
+  } catch (e) { $('#msg').textContent = 'Could not load: ' + e.message; }
+})();
+</script>
+</body>
+</html>

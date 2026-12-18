@@ -1,0 +1,37 @@
+[
+  {
+    "mode": "design",
+    "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
+    "path": ".claude/skills/design",
+    "pathSha": "b244c0448bff0a891f972672d47df9c47d61ac31",
+    "fetched": "2026-11-28"
+  },
+  {
+    "mode": "design-system",
+    "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
+    "path": ".claude/skills/design-system",
+    "pathSha": "dcb7d30481a199b2c34d8b55316a2e5b44c6fcc7",
+    "fetched": "2026-12-12"
+  },
+  {
+    "mode": "identity",
+    "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
+    "path": ".claude/skills/brand",
+    "pathSha": "11ca2b3bdd555649f278ee348c32a9302b24dcf1",
+    "fetched": "2026-11-28"
+  },
+  {
+    "mode": "banner-design",
+    "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
+    "path": ".claude/skills/banner-design",
+    "pathSha": "d95bdf56698277f3b83d034317984e33e683c66a",
+    "fetched": "2026-10-18"
+  },
+  {
+    "mode": "brandkit",
+    "repo": "Leonxlnx/taste-skill",
+    "path": "skills/brandkit",
+    "pathSha": "6d6096ef7a10a85c2faf7568990ef096e057f45c",
+    "fetched": "2026-10-18"
+  }
+]

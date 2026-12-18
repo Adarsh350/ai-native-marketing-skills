@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://iyara-demo-portrait.vercel.app/sitemap.xml

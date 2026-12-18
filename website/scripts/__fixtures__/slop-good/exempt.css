@@ -1,0 +1,10 @@
+:root { --shadow-brand: 0 8px 24px rgba(29, 26, 22, 0.12); } /* slop-ok: S03 colour exemption probe */
+.m { box-shadow: var(--shadow-accent); }
+.n { box-shadow: 0 0 30px #000000CC; } /* slop-ok: S03 colour exemption probe */
+.o { box-shadow: 0 0 30px rgba(29, 26, 22, 0.35); } /* slop-ok: S03 colour exemption probe */
+.p { box-shadow: 0 0 30px rgb(255 100 0 / 0.1); } /* slop-ok: S03 colour exemption probe */
+.dots { background-image: radial-gradient(var(--color-ink) 1px, transparent 1px); background-size: 16px 16px; }
+.fade { mask-image: radial-gradient(ellipse at center, black 60%, transparent); }
+.vignette { background: radial-gradient(ellipse at center, transparent 40%, rgba(0, 0, 0, 0.6)); } /* slop-ok: S03 colour exemption probe */
+.hatch { background: repeating-linear-gradient(45deg, var(--ink) 0 1px, transparent 1px 8px); }
+.marquee { mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent); }

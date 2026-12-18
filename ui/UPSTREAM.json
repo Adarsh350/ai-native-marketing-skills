@@ -1,0 +1,106 @@
+[
+  {
+    "mode": "taste-skill",
+    "repo": "Leonxlnx/taste-skill",
+    "path": "skills/taste-skill",
+    "pathSha": "b900a8075fd7a2449bd6f414a2ae79657e95363c",
+    "fetched": "2026-11-08"
+  },
+  {
+    "mode": "soft-skill",
+    "repo": "Leonxlnx/taste-skill",
+    "path": "skills/soft-skill",
+    "pathSha": "3206dd44fce91412cbfd5b2dbead29fb29a91bb9",
+    "fetched": "2026-10-18"
+  },
+  {
+    "mode": "gpt-tasteskill",
+    "repo": "Leonxlnx/taste-skill",
+    "path": "skills/gpt-tasteskill",
+    "pathSha": "541c36ba2666a1c1275ee442266eda27db8ca447",
+    "fetched": "2026-10-18"
+  },
+  {
+    "mode": "minimalist-skill",
+    "repo": "Leonxlnx/taste-skill",
+    "path": "skills/minimalist-skill",
+    "pathSha": "541c36ba2666a1c1275ee442266eda27db8ca447",
+    "fetched": "2026-10-18"
+  },
+  {
+    "mode": "brutalist-skill",
+    "repo": "Leonxlnx/taste-skill",
+    "path": "skills/brutalist-skill",
+    "pathSha": "3206dd44fce91412cbfd5b2dbead29fb29a91bb9",
+    "fetched": "2026-10-18"
+  },
+  {
+    "mode": "redesign-skill",
+    "repo": "Leonxlnx/taste-skill",
+    "path": "skills/redesign-skill",
+    "pathSha": "e04409a461022e1b9d0e898eac6b9224e2b9dc4e",
+    "fetched": "2026-10-18"
+  },
+  {
+    "mode": "output-skill",
+    "repo": "Leonxlnx/taste-skill",
+    "path": "skills/output-skill",
+    "pathSha": "3206dd44fce91412cbfd5b2dbead29fb29a91bb9",
+    "fetched": "2026-10-18"
+  },
+  {
+    "mode": "imagegen-frontend-web",
+    "repo": "Leonxlnx/taste-skill",
+    "path": "skills/imagegen-frontend-web",
+    "pathSha": "19d025c2a8e08c1b14125bdafb15d82a3e2e340f",
+    "fetched": "2026-10-18"
+  },
+  {
+    "mode": "imagegen-frontend-mobile",
+    "repo": "Leonxlnx/taste-skill",
+    "path": "skills/imagegen-frontend-mobile",
+    "pathSha": "edb8d32401f5ecb444798fa630641e67462bd8c3",
+    "fetched": "2026-10-18"
+  },
+  {
+    "mode": "image-to-code-skill",
+    "repo": "Leonxlnx/taste-skill",
+    "path": "skills/image-to-code-skill",
+    "pathSha": "c0f6c6ad3f49cbaea3d9053ab850e06b50490aaf",
+    "fetched": "2026-10-18"
+  },
+  {
+    "mode": "impeccable",
+    "repo": "pbakaus/impeccable",
+    "path": ".claude/skills/impeccable",
+    "pathSha": "246123e2cff965b81ae1faafcacd793fb3fea470",
+    "fetched": "2026-12-12"
+  },
+  {
+    "mode": "ui-ux-pro-max",
+    "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
+    "path": ".claude/skills/ui-ux-pro-max",
+    "pathSha": "95b29e8302d486bb41278b3e0d3602637d7e059a",
+    "fetched": "2026-12-12"
+  },
+  {
+    "mode": "web-design-guidelines",
+    "repo": "vercel-labs/agent-skills",
+    "path": "skills/web-design-guidelines",
+    "pathSha": "53b6e3ddf96b3fa83af97b1783ed805b582ad3a7",
+    "fetched": "2026-11-21"
+  },
+  {
+    "mode": "emil",
+    "repo": "emilkowalski/skills",
+    "path": "skills",
+    "pathSha": "5eb02f79fddaeb6599f0a7c793048022ea60c636",
+    "fetched": "2026-12-12",
+    "keep": [
+      "GUIDE.md",
+      "ui-cheatsheet.md",
+      "performance-cheatsheet.md",
+      "LICENSE"
+    ]
+  }
+]

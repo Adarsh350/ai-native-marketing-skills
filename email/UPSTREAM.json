@@ -1,0 +1,16 @@
+[
+  {
+    "mode": "emails",
+    "repo": "coreyhaines31/marketingskills",
+    "path": "skills/emails",
+    "pathSha": "fcf1c836c45727b6bb4be57472874df9ada4e493",
+    "fetched": "2026-12-12"
+  },
+  {
+    "mode": "email-template-builder",
+    "repo": "alirezarezvani/claude-skills",
+    "path": "engineering-team/skills/email-template-builder",
+    "pathSha": "b078bb8996405fe980c384136f6ed9226cbf2489",
+    "fetched": "2026-10-31"
+  }
+]

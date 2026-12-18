@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Umbra sound object</title>
+<meta name="claude:search" content="A product launch website template for a fictional speaker called Umbra, set on a saturated red field with film grain. A giant matte black disc floats in the hero, drifts toward the cursor, and grows to swallow the whole screen as you scroll, then shrinks back beside the order section.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#d4180f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&display=swap">
+<style>
+:root{--red:#d4180f;--red2:#e8231a;--bone:#f4ece6;--ink:#000;--serif:"Instrument Serif",Georgia,"Times New Roman",serif;--sans:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{animation:rise 1.6s cubic-bezier(.4,0,.2,1) both;margin:0;background:var(--red);color:var(--ink);font-family:var(--sans);font-size:1.0625rem;line-height:1.55;overflow-x:clip;-webkit-font-smoothing:antialiased}
+@keyframes rise{from{opacity:0}to{opacity:1}}
+h1,h2,h3,p,figure{margin:0}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--bone);outline-offset:2px;box-shadow:0 0 0 5px #000;border-radius:6px}
+.skip{position:fixed;left:12px;top:-80px;z-index:100;background:#000;color:var(--bone);padding:12px 16px;border-radius:999px;text-decoration:none}
+.skip:focus{top:12px}
+
+/* stage */
+.field{position:fixed;inset:0;background:var(--red);z-index:0;overflow:hidden}
+.field::before{content:"";position:absolute;inset:-10%;background:radial-gradient(circle at 50% 46%,var(--red2) 0,var(--red) 52%,#b8120a 100%);animation:breathe 14s ease-in-out infinite alternate;transform-origin:50% 50%}
+@keyframes breathe{from{transform:scale(1);opacity:.9}to{transform:scale(1.14);opacity:1}}
+#grain{position:fixed;left:-256px;top:-256px;z-index:1;pointer-events:none}
+#rig{position:fixed;left:0;top:0;width:66vmin;height:66vmin;z-index:2;pointer-events:none;transform:translate3d(calc(50vw - 33vmin),calc(50vh - 33vmin),0)}
+#rig .pull{position:absolute;inset:-70%;border-radius:50%;background:radial-gradient(closest-side,rgba(50,0,0,0) 0,rgba(50,0,0,.5) 41.5%,rgba(50,0,0,.18) 60%,rgba(50,0,0,0) 100%)}
+#rig .glow{position:absolute;inset:-8%;border-radius:50%;background:radial-gradient(closest-side,rgba(40,0,0,.55) 82%,rgba(40,0,0,0) 100%);transform:translateY(7%)}
+#rig .core{position:absolute;inset:0;border-radius:50%;background:#000}
+html.paused .field::before{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.field::before{animation:none}}
+
+/* dual-colour text: the clone is bone-coloured and clipped to the disc */
+[data-dual]{position:relative}
+[data-dual]>.inv{position:absolute;inset:0;display:inherit;flex-direction:inherit;flex-wrap:inherit;justify-content:inherit;align-items:inherit;gap:inherit;text-align:inherit;color:var(--bone);pointer-events:none;user-select:none;clip-path:circle(0 at 50% 50%)}
+[data-dual]>.inv *{color:var(--bone)!important}
+
+main{position:relative;z-index:5}
+section{position:relative;padding-left:max(20px,5vw);padding-right:max(20px,5vw)}
+
+/* nav */
+.nav{position:fixed;z-index:30;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:10px max(12px,3vw);gap:8px}
+.navl{display:flex;align-items:center;gap:2px}
+.brand{font-family:var(--serif);font-size:1.7rem;line-height:1;text-decoration:none;min-height:44px;display:inline-flex;align-items:center;padding:0 8px 0 4px;margin-right:6px}
+.navl a.l{font-size:.86rem;font-weight:600;text-decoration:none;min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;padding:0 9px}
+.btn{font:600 .95rem/1 var(--sans);min-height:44px;padding:0 22px;border-radius:999px;background:#000;color:var(--bone);border:1px solid rgba(244,236,230,.45);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;transition:background .25s,transform .25s}
+.btn:hover{background:#1a0605}
+.btn:active{transform:scale(.97)}
+.btn.big{min-height:56px;padding:0 34px;font-size:1.05rem}
+@media (max-width:560px){.nav{flex-wrap:wrap;padding-top:6px}.navr{width:100%;justify-content:space-between}#hero{padding-top:116px}.brand{font-size:1.5rem}.navl a.l{font-size:.8rem;padding:0 6px}.nav .btn{padding:0 14px;font-size:.84rem}}
+@media (max-width:400px){.navl a.l{padding:0 5px;font-size:.78rem}.brand{padding:0 4px 0 2px;margin-right:2px}.nav .btn{padding:0 11px}}
+
+/* hero */
+#hero{min-height:100vh;min-height:100svh;display:grid;place-items:center;text-align:center;padding-top:80px;padding-bottom:90px}
+#hero h1{font-family:var(--serif);font-weight:400;font-size:clamp(5rem,26vw,24rem);line-height:.85;letter-spacing:-.02em;padding:0 0 .08em}
+.herofoot{position:absolute;left:max(20px,5vw);right:max(20px,5vw);bottom:28px;display:flex;justify-content:space-between;gap:16px;align-items:flex-end;font-size:.95rem;font-weight:500}
+.herofoot p{max-width:22rem;text-align:left}
+.herofoot .cue{text-align:right}
+
+/* statement */
+#statement{min-height:150vh;display:flex;align-items:center}
+#statement p{font-family:var(--serif);font-size:clamp(2.2rem,7.2vw,6.4rem);line-height:1.02;letter-spacing:-.015em;max-width:15em}
+
+/* inside */
+#inside{color:var(--bone);padding-top:18vh;padding-bottom:50vh}
+#inside h2{font-family:var(--serif);font-weight:400;font-size:clamp(2.4rem,6vw,5rem);line-height:1;margin-bottom:8vh;max-width:12em}
+.specs{display:grid;grid-template-columns:1fr 1fr;gap:0 5vw}
+#inside{text-shadow:0 1px 3px rgba(30,0,0,.85),0 2px 22px rgba(30,0,0,.95)}
+.fig{position:relative;padding:28px 0 36px}
+.fig::after{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,rgba(244,236,230,0),rgba(244,236,230,.45) 16%,rgba(244,236,230,.3) 72%,rgba(244,236,230,0))}
+.fig .v{font-family:var(--serif);font-size:clamp(4rem,12.5vw,11rem);line-height:.9;letter-spacing:-.02em;display:flex;align-items:baseline;gap:.15em}
+.fig .v small{font-family:var(--sans);font-size:clamp(1rem,2vw,1.6rem);font-weight:600;letter-spacing:0}
+.fig p{margin-top:14px;max-width:22rem;color:rgba(244,236,230,.78);font-size:1rem}
+@media (max-width:700px){.specs{grid-template-columns:1fr}}
+
+/* material */
+#material{min-height:100vh;padding-top:22vh;padding-bottom:12vh;display:flex;flex-direction:column;justify-content:center}
+.col{max-width:min(52vw,40rem)}
+#material h2,#order h2{font-family:var(--serif);font-weight:400;font-size:clamp(2.4rem,6vw,5rem);line-height:1;margin-bottom:22px}
+#material p.t,#order p.t{max-width:30rem;font-weight:500}
+.edge{width:100%;max-width:34rem;height:auto;display:block;margin-top:44px;overflow:visible}
+@media (max-width:760px){.col{max-width:none}#material{padding-top:30vh}}
+
+/* order */
+#order{min-height:100vh;padding-top:22vh;padding-bottom:10vh;display:flex;flex-direction:column;justify-content:center}
+.price{font-family:var(--serif);font-size:clamp(3.6rem,9vw,7rem);line-height:1;margin:24px 0 4px}
+.fine{font-size:.9rem;font-weight:500}
+.finish{display:flex;align-items:center;gap:12px;margin:26px 0 30px;min-height:44px}
+.chip{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-weight:600;font-size:.95rem}
+.chip i{width:22px;height:22px;border-radius:50%;background:#000;border:1px solid currentColor;display:block}
+@media (max-width:760px){#order{padding-top:30vh}}
+
+footer{position:relative;z-index:5;padding:32px max(20px,5vw) 40px;display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between;align-items:center;font-size:.9rem;font-weight:500}
+footer .fb{font-family:var(--serif);font-size:1.6rem;line-height:1}
+footer .sm{font-size:.82rem}
+
+/* dialog */
+dialog{border:0;background:transparent;color:var(--bone);padding:32px;width:min(92vw,28rem);max-height:92vh;overflow:auto}
+dialog::backdrop{background:rgba(30,0,0,.84)}
+dialog h2{font-family:var(--serif);font-weight:400;font-size:2.4rem;line-height:1;margin-bottom:10px}
+dialog p{color:rgba(244,236,230,.8);margin-bottom:20px}
+dialog label{display:block;font-weight:600;font-size:.9rem;margin-bottom:6px}
+dialog input{width:100%;min-height:48px;border-radius:0;border:0;border-bottom:1px solid rgba(244,236,230,.55);background:transparent;color:var(--bone);padding:0 2px;font:inherit;margin-bottom:16px}
+dialog input:focus-visible{outline:none;border-bottom-color:var(--bone);box-shadow:0 1px 0 0 var(--bone)}
+dialog .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+dialog .btn{background:var(--bone);color:#000;border-color:var(--bone)}
+dialog .btn.ghost{background:transparent;color:var(--bone);border-color:rgba(244,236,230,.45)}
+dialog :focus-visible{outline:2px solid var(--red2);box-shadow:none}
+
+/* sound toggle */
+.navr{display:flex;align-items:center;gap:6px}
+.sndw{display:inline-flex}
+.snd{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 10px;border:0;background:none;color:inherit;font:600 .86rem/1 var(--sans);cursor:pointer}
+.snd i{width:9px;height:9px;border-radius:50%;background:currentColor;opacity:.5;flex:none;transition:background .4s,box-shadow .4s,opacity .4s}
+.snd[aria-pressed=true] i{background:var(--bone);opacity:1;box-shadow:0 0 12px 2px rgba(244,236,230,.8)}
+.snd[aria-pressed=false] i{animation:sndcall 2.6s ease-in-out infinite}
+.snd:hover span,.snd:focus-visible span{text-decoration:underline;text-underline-offset:4px}
+@keyframes sndcall{0%,100%{box-shadow:0 0 0 0 currentColor}60%{box-shadow:0 0 0 7px transparent}}
+@media (max-width:400px){.nav .btn[data-open]{padding:0 9px}}
+
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}body{animation:none}.btn{transition:none}.snd i{animation:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#statement">Skip to content</a>
+<div class="field" aria-hidden="true"></div>
+<canvas id="grain" aria-hidden="true"></canvas>
+<div id="rig" aria-hidden="true"><div class="pull"></div><div class="glow"></div><div class="core"></div></div>
+
+<header class="nav">
+  <div class="navl" data-dual>
+    <a class="brand" href="#hero" aria-label="Umbra, top of page">Umbra</a>
+    <a class="l" href="#inside">Inside</a>
+    <a class="l" href="#material">Material</a>
+    <a class="l" href="#order">Order</a>
+  </div>
+  <div class="navr">
+    <span class="sndw" data-dual><button class="snd" id="snd" type="button" aria-pressed="false" aria-label="Sound"><i aria-hidden="true"></i><span aria-hidden="true">Turn sound on</span></button></span>
+    <button class="btn" type="button" data-open>Pre-order</button>
+  </div>
+</header>
+
+<main id="top">
+  <section id="hero">
+    <h1 data-dual>Umbra</h1>
+    <div class="herofoot">
+      <p data-dual>A sound object that fills a room and leaves the room empty.</p>
+      <p class="cue" data-dual>Scroll</p>
+    </div>
+  </section>
+
+  <section id="statement">
+    <p data-dual>Most speakers announce themselves. Umbra does the opposite: it removes everything but the sound.</p>
+  </section>
+
+  <section id="inside" aria-labelledby="inside-h">
+    <h2 id="inside-h">Everything inside is built to disappear.</h2>
+    <div class="specs">
+      <div class="fig"><div class="v">96<small>mm</small></div><p>One full-range driver, aimed at nothing in particular, so the sound arrives from the whole sphere.</p></div>
+      <div class="fig"><div class="v">32<small>Hz</small></div><p>The lowest note it will hold, rising cleanly to 22 kHz without a port to whistle through.</p></div>
+      <div class="fig"><div class="v">36<small>hours</small></div><p>Of playback on one charge, then a quiet wait on its stand until you need it again.</p></div>
+      <div class="fig"><div class="v">2.4<small>kg</small></div><p>Weighted low, so it sits still while the room moves around it.</p></div>
+    </div>
+  </section>
+
+  <section id="material" aria-labelledby="mat-h">
+    <div class="col">
+      <h2 id="mat-h" data-dual>Nothing reflects. Nothing glints.</h2>
+      <p class="t" data-dual>The shell is one piece, finished in a coating that gives the light nowhere to go. Run a thumb along the edge and you find a seam you cannot see, only feel.</p>
+      <svg class="edge" viewBox="0 0 480 190" role="img" aria-label="Cross-section sketch of the disc edge showing the matte coating over the shell">
+        <path d="M-120 190 A360 360 0 0 1 600 190 Z" fill="#000"/>
+        <path d="M-120 190 A360 360 0 0 1 600 190" fill="none" stroke="#000" stroke-width="1"/>
+        <path d="M-96 190 A336 336 0 0 1 576 190" fill="none" stroke="rgba(244,236,230,.22)" stroke-width="1"/>
+        <path d="M-80 190 A320 320 0 0 1 560 190" fill="none" stroke="rgba(244,236,230,.12)" stroke-width="1"/>
+        <path d="M-64 190 A304 304 0 0 1 544 190" fill="none" stroke="rgba(244,236,230,.08)" stroke-width="1"/>
+        <line x1="352" y1="38" x2="420" y2="12" stroke="#000" stroke-width="1"/>
+        <circle cx="352" cy="38" r="3" fill="#000"/>
+        <text x="424" y="14" font-family="Manrope,sans-serif" font-size="13" font-weight="600" fill="#000">coating</text>
+      </svg>
+    </div>
+  </section>
+
+  <section id="order" aria-labelledby="ord-h">
+    <div class="col">
+      <h2 id="ord-h" data-dual>Pre-order Umbra.</h2>
+      <p class="t" data-dual>Made in small batches. Reserve one now and pay nothing until it is ready to ship.</p>
+      <p class="price" data-dual>$1,290</p>
+      <p class="fine" data-dual>Sample price. Not a real offer.</p>
+      <div class="finish" data-dual><span class="chip"><i></i>Void. Black only.</span></div>
+      <button class="btn big" type="button" data-open>Reserve yours</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div data-dual style="display:flex;gap:12px 28px;flex-wrap:wrap;align-items:center">
+    <span class="fb">Umbra</span>
+    <span class="sm">Sample content</span>
+  </div>
+</footer>
+
+<dialog id="dlg" aria-labelledby="dlg-h">
+  <form id="f" novalidate>
+    <h2 id="dlg-h">Reserve Umbra</h2>
+    <p>Leave your details and we will write when the first batch opens.</p>
+    <label for="nm">Name</label>
+    <input id="nm" name="name" type="text" autocomplete="name" required>
+    <label for="em">Email</label>
+    <input id="em" name="email" type="email" autocomplete="email" required>
+    <p id="err" role="alert" hidden style="color:#ff8a80;margin:-6px 0 14px;font-size:.9rem">Please enter your name and a valid email.</p>
+    <div class="row"><button class="btn" type="submit">Reserve</button><button class="btn ghost" type="button" data-close>Cancel</button></div>
+  </form>
+  <div id="thanks" hidden>
+    <h2>Thank you.</h2>
+    <p id="tmsg">You are on the list. This is a sample page, so nothing was sent.</p>
+    <div class="row"><button class="btn" type="button" data-close>Close</button></div>
+  </div>
+</dialog>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),sm=t=>t*t*(3-2*t);
+const sx={pose(){},grain(){}}; /* filled in by the sensory layer at the end of this block */
+const mq=matchMedia('(prefers-reduced-motion: reduce)');
+let reduce=mq.matches;
+mq.addEventListener&&mq.addEventListener('change',e=>{reduce=e.matches;kick()});
+
+const rig=$('#rig'),gc=$('#grain'),gx=gc.getContext('2d');
+let vw,vh,vmin,dpr,A={gs:0,ge:1,ss:2,se:3};
+
+/* grain: generated once, tiled once per resize, then only shifted */
+const tile=document.createElement('canvas');tile.width=tile.height=256;
+{const c=tile.getContext('2d'),id=c.createImageData(256,256),d=id.data;
+for(let i=0;i<d.length;i+=4){const v=Math.random()*255|0;d[i]=d[i+1]=d[i+2]=v;d[i+3]=34}
+c.putImageData(id,0,0)}
+function drawGrain(){
+  gc.width=Math.ceil((vw+256)*dpr);gc.height=Math.ceil((vh+256)*dpr);
+  gc.style.width=(vw+256)+'px';gc.style.height=(vh+256)+'px';
+  gx.setTransform(dpr,0,0,dpr,0,0);
+  gx.fillStyle=gx.createPattern(tile,'repeat');gx.fillRect(0,0,vw+256,vh+256);
+}
+
+/* dual-colour text */
+const duals=$$('[data-dual]').map(el=>{
+  const inv=document.createElement('div');inv.className='inv';inv.setAttribute('aria-hidden','true');
+  inv.innerHTML=el.innerHTML;
+  $$('a,button,[id]',inv).forEach(n=>{n.removeAttribute('id');n.removeAttribute('href');n.tabIndex=-1});
+  el.appendChild(inv);return {el,inv,on:true};
+});
+if('IntersectionObserver' in window){
+  const io=new IntersectionObserver(es=>es.forEach(e=>{const d=duals.find(x=>x.el===e.target);if(d)d.on=e.isIntersecting}),{rootMargin:'100px'});
+  duals.forEach(d=>io.observe(d.el));
+}
+
+/* layout anchors */
+function measure(){
+  vw=innerWidth;vh=innerHeight;vmin=Math.min(vw,vh);dpr=Math.min(devicePixelRatio||1,2);
+  const sy=scrollY,top=s=>{const e=$(s);return e?e.getBoundingClientRect().top+sy:0};
+  const ins=$('#inside'),st=top('#statement'),it=top('#inside'),ib=it+(ins?ins.offsetHeight:0);
+  A.gs=st;A.ge=Math.max(st+1,it-.85*vh);
+  A.ss=ib-.5*vh;A.se=ib+.25*vh;
+  drawGrain();kick();
+}
+
+function pose(y){
+  const narrow=vw<760,D0=vmin*.66,Df=Math.hypot(vw,vh)*1.12;
+  const Dp=vmin*(narrow?.3:.36),xp=narrow?.5:.8,yp=narrow?.2:.5;
+  let D=D0,x=.5,yy=.5;
+  if(y>A.gs){const t=sm(clamp((y-A.gs)/(A.ge-A.gs),0,1));D=D0*Math.pow(Df/D0,t)}
+  if(y>A.ss){const t=sm(clamp((y-A.ss)/(A.se-A.ss),0,1));D=Df*Math.pow(Dp/Df,t);x=.5+(xp-.5)*t;yy=.5+(yp-.5)*t}
+  return {D,x,y:yy,D0,Df};
+}
+
+let sCur=scrollY,tx=0,ty=0,dx=0,dy=0,raf=0,lastG=0,bs=1;
+addEventListener('pointermove',e=>{
+  if(reduce)return;
+  const m=vmin*.03;let ax=(e.clientX/vw-.5)*2*m,ay=(e.clientY/vh-.5)*2*m,l=Math.hypot(ax,ay);
+  if(l>m){ax*=m/l;ay*=m/l}tx=ax;ty=ay;
+},{passive:true});
+
+function frame(t){
+  raf=0;if(document.hidden)return;
+  const target=scrollY;
+  if(reduce){sCur=target}else{sCur+=(target-sCur)*.12;if(Math.abs(target-sCur)<.3)sCur=target}
+  const p=pose(sCur);
+  /* motion fades out as the disc nears full-screen so its edge never shows */
+  const a=1-sm(clamp((p.D-p.D0*1.25)/(p.Df-p.D0*1.25),0,1));
+  let bob=0;
+  if(reduce){dx=dy=0}else{
+    dx+=(tx-dx)*.05;dy+=(ty-dy)*.05;
+    bob=Math.sin(t/8000*Math.PI*2)*.025*p.D0*a;
+  }
+  const cx=p.x*vw+dx*a,cy=p.y*vh+dy*a+bob,D=p.D*bs;
+  sx.pose(cx,cy,D,p);
+  rig.style.width=rig.style.height=D+'px';
+  rig.style.transform='translate3d('+(cx-D/2)+'px,'+(cy-D/2)+'px,0)';
+  for(const d of duals){
+    if(!d.on)continue;
+    if(!d.el.isConnected)continue;
+    const r=d.el.getBoundingClientRect();
+    d.inv.style.clipPath='circle('+(D/2)+'px at '+(cx-r.left)+'px '+(cy-r.top)+'px)';
+  }
+  if(!reduce&&t-lastG>110){lastG=t;gc.style.transform='translate('+(Math.random()*256|0)+'px,'+(Math.random()*256|0)+'px)';sx.grain()}
+  if(!reduce||sCur!==scrollY)kick();
+}
+function kick(){if(!raf&&!document.hidden)raf=requestAnimationFrame(frame)}
+
+addEventListener('scroll',kick,{passive:true});
+addEventListener('resize',measure);
+document.addEventListener('visibilitychange',()=>{
+  document.documentElement.classList.toggle('paused',document.hidden);
+  if(!document.hidden)kick();
+});
+if(window.ResizeObserver)new ResizeObserver(measure).observe(document.body);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(measure);
+measure();
+
+/* order dialog */
+const dlg=$('#dlg'),f=$('#f'),thanks=$('#thanks'),err=$('#err');let opener=null;
+function openDlg(b){
+  opener=b;f.hidden=false;thanks.hidden=true;err.hidden=true;f.reset();
+  dlg.showModal?dlg.showModal():dlg.setAttribute('open','');
+  $('#nm').focus();
+}
+function closeDlg(){dlg.close?dlg.close():dlg.removeAttribute('open');if(opener)opener.focus()}
+$$('[data-open]').forEach(b=>b.addEventListener('click',()=>openDlg(b)));
+$$('[data-close]',dlg).forEach(b=>b.addEventListener('click',closeDlg));
+dlg.addEventListener('click',e=>{if(e.target===dlg)closeDlg()});
+dlg.addEventListener('close',()=>{if(opener)opener.focus()});
+f.addEventListener('submit',e=>{
+  e.preventDefault();
+  const n=$('#nm').value.trim(),m=$('#em').value.trim();
+  if(!n||!/^\S+@\S+\.\S+$/.test(m)){err.hidden=false;(n?$('#em'):$('#nm')).focus();return}
+  $('#tmsg').textContent='Thank you, '+n+'. You are on the list. This is a sample page, so nothing was sent.';
+  f.hidden=true;thanks.hidden=false;$('button',thanks).focus();
+});
+
+/* ---- sensory layer: threshold, generated sound, haptics, tilt parallax, dwell, idle ---- */
+{
+const tog=$('#snd');
+const rnd=(a,b)=>a+Math.random()*(b-a);
+let entered=true,soundOn=false,ac=null;
+let master,dryIn,wetIn,nzBuf,clickBuf,humLP,humG,humPan,airBP,airG,crackHP;
+const voices=[],S={cx:0,cy:0,D:1,r:0};
+const ap=(prm,v,tc)=>prm.setTargetAtTime(v,ac.currentTime,tc||.2);
+const buzz=ms=>{if(entered&&'vibrate' in navigator)navigator.vibrate(ms)};
+const live=()=>ac&&soundOn&&ac.state==='running';
+function feed(node,wet){
+  node.connect(dryIn);
+  if(wet){const s=ac.createGain();s.gain.value=wet;node.connect(s);s.connect(wetIn)}
+}
+
+function build(){
+  ac=new(window.AudioContext||window.webkitAudioContext)();
+  master=ac.createGain();master.gain.value=0;
+  const comp=ac.createDynamicsCompressor(),conv=ac.createConvolver(),wg=ac.createGain();
+  dryIn=ac.createGain();wetIn=ac.createGain();
+  const n=Math.floor(ac.sampleRate*3),ir=ac.createBuffer(2,n,ac.sampleRate);
+  for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.6)}
+  conv.buffer=ir;wg.gain.value=.5;
+  dryIn.connect(comp);wetIn.connect(conv);conv.connect(wg);wg.connect(comp);comp.connect(master);master.connect(ac.destination);
+  nzBuf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);
+  {const d=nzBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+  clickBuf=ac.createBuffer(1,Math.floor(ac.sampleRate*.04),ac.sampleRate);
+  {const d=clickBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(d.length*.12))}
+  /* grain field: air bed plus vinyl crackle */
+  const air=ac.createBufferSource();air.buffer=nzBuf;air.loop=true;air.start();
+  airBP=ac.createBiquadFilter();airBP.type='bandpass';airBP.frequency.value=4200;airBP.Q.value=.6;
+  airG=ac.createGain();airG.gain.value=0;air.connect(airBP);airBP.connect(airG);feed(airG,.2);
+  crackHP=ac.createBiquadFilter();crackHP.type='highpass';crackHP.frequency.value=1500;feed(crackHP,.15);
+  /* the disc hum: 55 Hz fundamental plus harmonics so small speakers can carry it */
+  humLP=ac.createBiquadFilter();humLP.type='lowpass';humLP.frequency.value=160;humLP.Q.value=.8;
+  humG=ac.createGain();humG.gain.value=0;humPan=ac.createStereoPanner();
+  [[55,'sine',.55],[55.33,'sine',.4],[110,'sine',.55],[165,'triangle',.3],[220,'sine',.28],[330,'sine',.14]].forEach(([fr,ty2,g])=>{
+    const o=ac.createOscillator(),og=ac.createGain();o.type=ty2;o.frequency.value=fr;og.gain.value=g;o.connect(og);og.connect(humLP);o.start();
+  });
+  humLP.connect(humG);humG.connect(humPan);feed(humPan,.25);
+}
+
+/* one voice = partials -> lowpass -> gain -> pan -> dry + reverb send; at most 12 live, oldest stolen */
+function voice(o){
+  if(!live())return;
+  const now=ac.currentTime+.005,atk=o.atk||.01,g=ac.createGain(),lp=ac.createBiquadFilter();
+  g.gain.setValueAtTime(.0001,now);g.gain.linearRampToValueAtTime(o.vol,now+atk);
+  lp.type='lowpass';lp.frequency.value=o.lp||9000;lp.connect(g);
+  const pan=ac.createStereoPanner();pan.pan.value=clamp(o.pan||0,-1,1);g.connect(pan);feed(pan,o.wet);
+  let left=o.parts.length;
+  o.parts.forEach(q=>{
+    const os=ac.createOscillator(),pg=ac.createGain(),t0=now+(q.dl||0);
+    os.type=q.t||'sine';os.frequency.setValueAtTime(q.f,t0);
+    if(q.f2)os.frequency.exponentialRampToValueAtTime(q.f2,t0+q.gl);
+    pg.gain.setValueAtTime(.0001,t0);pg.gain.linearRampToValueAtTime(q.g,t0+atk);pg.gain.setTargetAtTime(0,t0+atk,q.d);
+    os.connect(pg);pg.connect(lp);os.start(t0);os.stop(now+o.dur);
+    os.onended=()=>{if(--left===0){g.disconnect();lp.disconnect();pan.disconnect()}};
+  });
+  for(let i=voices.length-1;i>=0;i--)if(voices[i].end<now)voices.splice(i,1);
+  voices.push({g,end:now+o.dur});
+  while(voices.length>12)voices.shift().g.gain.setTargetAtTime(0,ac.currentTime,.04);
+}
+function click(v,t){
+  const s=ac.createBufferSource(),cg=ac.createGain();
+  s.buffer=clickBuf;s.playbackRate.value=rnd(.7,1.8);cg.gain.value=v;s.connect(cg);cg.connect(crackHP);s.start(ac.currentTime+(t||0));
+}
+/* every grain shift on screen is a crackle, now and then a pop */
+sx.grain=()=>{
+  if(!live())return;
+  if(Math.random()<.6)click(rnd(.015,.07),rnd(0,.1));
+  if(Math.random()<.25)click(rnd(.015,.05),rnd(0,.1));
+  if(Math.random()<.07)click(rnd(.12,.2),rnd(0,.1));
+};
+sx.pose=(cx,cy,D,p)=>{S.cx=cx;S.cy=cy;S.D=D;S.r=clamp((p.D-p.D0)/(p.Df-p.D0),0,1)};
+
+/* spec figures: 96mm, 32Hz, 36 hours, 2.4kg */
+const DEMOS=[
+  ()=>voice({vol:.5,dur:2.4,pan:-.2,lp:3200,wet:.7,atk:.006,parts:[{f:220,g:.7,d:.35},{f:440,g:.2,d:.2},{f:329.63,g:.55,d:.45,dl:.16},{f:659.25,g:.15,d:.25,dl:.16}]}),
+  ()=>voice({vol:.7,dur:3,lp:2600,wet:.3,atk:.02,parts:[[160,.8],[320,.55],[480,.34],[640,.16]].map(([fr,g])=>({f:fr,f2:fr/4,gl:1.7,g,d:.9}))}),
+  ()=>voice({vol:.45,dur:3,lp:2400,wet:.9,atk:.5,pan:.2,parts:[{f:110,g:.6,d:.7},{f:164.81,g:.5,d:.7},{f:220,g:.4,d:.7},{f:329.63,g:.15,d:.5}]}),
+  ()=>voice({vol:.7,dur:1.8,lp:700,wet:.4,atk:.01,parts:[{f:110,f2:82.41,gl:.5,g:.9,d:.3},{f:220,f2:164.81,gl:.5,g:.35,d:.22}]})
+];
+const figs=$$('.fig'),cool=[0,0,0,0];
+function demo(i){
+  const n=performance.now();
+  if(i<0||!live()||n-cool[i]<3500)return;
+  cool[i]=n;buzz(8);DEMOS[i]();
+}
+figs.forEach((el,i)=>el.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')demo(i)}));
+if('IntersectionObserver' in window){
+  const io2=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)demo(figs.indexOf(e.target))}),{threshold:.6});
+  figs.forEach(el=>io2.observe(el));
+}
+
+const lab=()=>$$('.snd').forEach(b=>{b.setAttribute('aria-pressed',String(soundOn));if(b.lastElementChild)b.lastElementChild.textContent=soundOn?'Sound on':'Turn sound on'});
+function setSound(on){
+  soundOn=on;lab();
+  if(on){try{if(!ac)build();ac.resume();ap(master.gain,.28,.15)}catch(e){soundOn=false;lab()}}
+  else if(ac){ap(master.gain,0,.15);setTimeout(()=>{if(!soundOn&&ac.state==='running')ac.suspend()},800)}
+}
+tog.addEventListener('click',()=>setSound(!soundOn));
+document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend();else if(soundOn)ac.resume()});
+
+/* boot: straight in, sound off until the nav toggle */
+let tilt=false,tiltX=0,tiltY=0,tiltOn=false;
+function listenTilt(){
+  if(tiltOn)return;tiltOn=true;
+  addEventListener('deviceorientation',e=>{
+    if(e.gamma==null||e.beta==null)return;
+    tilt=true;tiltX=clamp(e.gamma/28,-1,1);tiltY=clamp((e.beta-50)/28,-1,1);
+  },{passive:true});
+}
+let lastT=performance.now(),lastAud=0,lastAct=lastT,lastPtr=lastT;
+/* iOS only grants tilt from a gesture, so ask on the first touch */
+if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==='function'){
+  addEventListener('pointerdown',()=>{DeviceOrientationEvent.requestPermission().then(r=>{if(r==='granted')listenTilt()}).catch(()=>{})},{once:true});
+}else listenTilt();
+
+/* pointer state: listening filter, dwell, idle, tap */
+let pxn=0,pyn=0,pv=0,ppx=-1,ppy=-1,hasPtr=false,down=false,pType='',bump=0;
+addEventListener('pointermove',e=>{
+  pxn=e.clientX/innerWidth*2-1;pyn=e.clientY/innerHeight*2-1;
+  if(ppx>=0)pv=Math.min(80,pv+Math.hypot(e.clientX-ppx,e.clientY-ppy)*.6);
+  ppx=e.clientX;ppy=e.clientY;lastPtr=lastAct=performance.now();hasPtr=true;pType=e.pointerType;
+},{passive:true});
+addEventListener('pointerdown',e=>{
+  down=true;hasPtr=true;pType=e.pointerType;ppx=e.clientX;ppy=e.clientY;lastPtr=lastAct=performance.now();
+  if(!entered||(e.target.closest&&e.target.closest('dialog')))return;
+  /* tap: tight kick-like thump with a pitch drop, plus a click transient and haptics */
+  if(!reduce)bump=1;
+  buzz(16);
+  voice({vol:.85,dur:.5,pan:clamp((e.clientX/vw-.5)*.8,-.8,.8),lp:2600,wet:.1,atk:.002,parts:[{f:150,f2:42,gl:.14,g:1,d:.09},{f:300,f2:84,gl:.14,t:'triangle',g:.28,d:.04}]});
+  if(live())click(.25);
+},{passive:true});
+const up=e=>{down=false;if(e.pointerType==='touch')hasPtr=false};
+addEventListener('pointerup',up,{passive:true});addEventListener('pointercancel',up,{passive:true});
+document.documentElement.addEventListener('pointerleave',()=>{hasPtr=false});
+addEventListener('scroll',()=>{lastAct=performance.now()},{passive:true});
+addEventListener('keydown',()=>{lastAct=performance.now()});
+
+const PENT=[440,523.25,659.25,880];
+let dwellAmt=0,phase=0,idleAt=0,ibT=0;
+function sense(now){
+  requestAnimationFrame(sense);
+  const dt=Math.min(.1,(now-lastT)/1000);lastT=now;
+  pv*=Math.pow(.9,dt*60);
+  const inside=hasPtr&&Math.hypot(ppx-S.cx,ppy-S.cy)<S.D/2;
+  /* dwell over the disc: a slow breathing pulse in its scale and in its hum, together */
+  const still=entered&&inside&&!reduce&&now-lastPtr>1000&&(pType!=='touch'||down);
+  dwellAmt+=((still?1:0)-dwellAmt)*Math.min(1,dt*2);
+  if(dwellAmt>.01)phase+=dt*Math.PI*2*.23;else phase=0;
+  const val=.5-.5*Math.cos(phase),br=dwellAmt*val;
+  /* body: tilt on phones, pointer otherwise */
+  const m=vmin*.03;
+  if(!reduce&&tilt&&pType!=='mouse'){
+    let ax=tiltX*m,ay=tiltY*m;const l=Math.hypot(ax,ay);if(l>m){ax*=m/l;ay*=m/l}tx=ax;ty=ay;
+  }
+  /* idle: the disc drifts on its own and, now and then, breathes with a soft high note */
+  const idle=entered&&!reduce&&!still&&now-lastAct>5000;
+  if(idle){
+    tx=Math.sin(now/5200)*m*.8;ty=Math.cos(now/6900)*m*.6;
+    if(!idleAt)idleAt=now+1500;
+    if(now>idleAt){
+      idleAt=now+rnd(6000,9500);ibT=now;
+      const fr=PENT[Math.floor(Math.random()*4)];
+      voice({vol:.16,dur:2.6,pan:rnd(-.6,.6),lp:3600,wet:1,atk:.008,parts:[{f:fr,g:1,d:.5},{f:fr*2,g:.15,d:.25}]});
+    }
+  }else idleAt=0;
+  const ib=ibT&&now-ibT<3600?Math.sin(Math.PI*(now-ibT)/3600):0;
+  bump*=Math.exp(-dt*9);
+  bs=reduce?1:1+.03*br+.025*bump+.02*ib;
+  if(live()&&now-lastAud>60){
+    lastAud=now;
+    const over=hasPtr?1-clamp(Math.hypot(ppx-S.cx,ppy-S.cy)/(S.D/2),0,1):0,pvN=clamp(pv/60,0,1);
+    ap(humG.gain,(.045+.2*Math.pow(S.r,1.15))*(1+.5*br+.4*ib),.2);
+    ap(humLP.frequency,(150+S.r*1750+over*pvN*500)*(1+over*.25*pxn)*(1+.4*br+.3*ib),.15);
+    ap(humLP.Q,.7+4*over*pvN,.2);
+    ap(humPan.pan,clamp((S.cx/vw-.5)*1.4,-.8,.8),.3);
+    ap(airBP.frequency,3200+(1-(pyn*.5+.5))*2600,.3);
+    ap(airG.gain,.01+.01*pvN,.3);
+  }
+}
+requestAnimationFrame(sense);
+}
+}
+</script>
+</body>
+</html>

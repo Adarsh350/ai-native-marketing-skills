@@ -1,0 +1,14 @@
+# Dashboard field updates (2026-12-05 run)
+Additive notes from the weekly currency run. They do not replace anything in SKILL.md.
+
+## Next.js 16.5 (stable, 2026-12-02)
+- **`'use cache: remote'` reuse across deployments.** Entries are now reused across deployments when the cached function, its transitive imports and the env values it reads are unchanged (Turbopack builds the key from those inputs). Dynamic `process.env[key]` reads force a deployment-specific key, so avoid them in cached functions or reuse is lost. This is stable behaviour in 16.5, not only the canary `durableUseCacheEntries` flag. Cached dashboard data must still be tenant-safe, since entries now outlive the deploy. Source: https://nextjs.org/blog/next-16-5 (2026-12-02).
+- **`<Link prefetch="navigation">`.** Prefetches content that `navigation()` would otherwise defer until click. Use it on the one link the user is most likely to take next (a "Next unread" button, the next row in a detail view) and pair it with `navigation()` to defer heavy per-item content in lists. Keep blanket `prefetch={true}` off long lists, as SKILL.md says. Source: https://nextjs.org/blog/next-16-5 (2026-12-02).
+- **`experimental.requestInsights` (dev only).** Keeps the 500 most recent dev requests and shows compilation, module loading, data fetching and render timing in Next.js DevTools. Turn it on when a dashboard route is slow in `next dev` and you need to see where the time goes. Source: https://nextjs.org/blog/next-16-5 (2026-12-02).
+- **`route.go` Route Handlers (experimental).** `experimental.goRoutes`, Go 1.24 or later, Turbopack only. Opt-in only; TypeScript route handlers stay the default. Source: https://nextjs.org/blog/next-16-5 (2026-12-02).
+
+## PostHog mobile session replay (2026-12-04)
+- **Remote masking and v2 trigger groups.** Mobile replay masking can now be enabled from server settings, including for released apps, without overriding the app's local masking choices. Recording can also be gated by version 2 trigger groups (event, screen, flag, property) with sampling and minimum duration. After enabling either, verify the masks in a test recording on a released app version, and confirm remote settings did not change local masking. Source: https://posthog.com/changelog?id=3185 (2026-12-04).
+
+## Technique from a sibling repo
+- **DuckDB for larger local datasets** (`sickn33/agentic-awesome-skills`, `plugins/agentic-awesome-skills/skills/duckdb-analytics`). For Parquet, Arrow or Polars data too big to load in memory: run `EXPLAIN (FORMAT JSON)` first and check `READ_PARQUET` shows partition pruning and in-scan filters; select only needed columns; bind filter values as parameters, never interpolate; set `memory_limit`, `temp_directory` and `threads` in CI or containers so spill is predictable; one `con.cursor()` per thread, and register DataFrames on the cursor that runs the query.

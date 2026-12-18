@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aurelia Dome · light, sound and night sky in Vela Springs</title>
+<meta name="claude:search" content="A dark venue website template where you stand inside a glowing WebGL globe: aurora threads, twinkling stars, drag or tilt to look around, tap the wall to send rings of light with spatial bell tones, and five constellation hotspots that turn the view to each section. Sample content for a fictional domed venue with sessions, tuning, visit and booking.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+html{overflow-x:clip}
+:root{
+  --ground:#05040e; --ink:#f1ecff; --muted:#bfb8de; --rose:#eabca2; --teal:#7fe6d6; --violet:#a28cff;
+  --line:rgba(200,180,255,.18); --glass:rgba(7,6,20,.64);
+  --display:'Cormorant Garamond',Georgia,'Times New Roman',serif;
+  --body:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:84px;background:var(--ground);-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--ink);font:400 17px/1.65 var(--body);overflow-x:clip;background:var(--ground)}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--teal);outline-offset:3px;border-radius:8px}
+
+/* the globe */
+#sky{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;touch-action:pan-y;cursor:grab;background:#04030b}
+#sky.grabbing{cursor:grabbing}
+.fallback{position:fixed;inset:0;z-index:0;display:none;background:
+  radial-gradient(120% 70% at 50% 118%,rgba(234,188,162,.30),rgba(234,188,162,0) 60%),
+  radial-gradient(70% 55% at 18% 22%,rgba(127,230,214,.18),rgba(127,230,214,0) 62%),
+  radial-gradient(75% 60% at 84% 30%,rgba(162,140,255,.26),rgba(162,140,255,0) 66%),
+  radial-gradient(140% 100% at 50% 0%,#140d38 0%,#080619 55%,#04030b 100%)}
+.nogl #sky{display:none}
+.nogl .fallback{display:block}
+.nogl .marks,.nogl .look{display:none}
+.vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,rgba(4,3,12,0) 48%,rgba(4,3,12,.62) 100%)}
+
+/* constellation hotspots, projected from 3D */
+.marks{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+.mark{position:absolute;left:0;top:0;width:132px;margin:-24px 0 0 -66px;padding:4px 0 8px;display:flex;flex-direction:column;align-items:center;gap:2px;
+  background:none;border:0;color:#f6e9e0;font:600 11px/1.2 var(--body);letter-spacing:.16em;text-transform:uppercase;cursor:pointer;pointer-events:auto;opacity:0;border-radius:14px;will-change:transform,opacity}
+.mark.off{pointer-events:none}
+.mark svg{width:60px;height:40px;overflow:visible}
+.mark path{fill:none;stroke:rgba(255,226,208,.45);stroke-width:1;transition:stroke .3s}
+.mark circle{fill:#fff4ea}
+.mark span{padding:2px 8px;text-shadow:0 0 12px rgba(4,3,12,.95),0 0 3px rgba(4,3,12,.95)}
+.mark small{font:italic 400 14px/1.1 var(--display);letter-spacing:.02em;text-transform:none;color:var(--muted);text-shadow:0 0 10px rgba(4,3,12,.95)}
+.mark:hover path,.mark:focus-visible path{stroke:rgba(255,238,226,.95)}
+.mark:focus-visible{outline-offset:0}
+
+header,main,footer{position:relative;z-index:3}
+main{pointer-events:none}
+main a,main button,main input,main select,main textarea,main label,.panel,.session,.look{pointer-events:auto}
+.wrap{width:100%;max-width:1160px;margin:0 auto;padding:0 22px}
+
+/* skip + nav */
+.skip{position:absolute;left:12px;top:-60px;z-index:60;padding:12px 16px;background:#120d2c;border-radius:10px;text-decoration:none;font-weight:600}
+.skip:focus{top:10px}
+.nav{position:sticky;top:0;z-index:20}
+.nav{text-shadow:0 1px 12px rgba(4,3,12,.9)}
+.nav::before{content:"";position:absolute;inset:0 0 -30px 0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(4,3,12,.95) 0%,rgba(4,3,12,.88) 74%,rgba(4,3,12,0) 100%)}
+.nav-in{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:64px}
+.logo{display:inline-flex;align-items:center;gap:10px;min-height:44px;text-decoration:none;font:500 24px/1 var(--display);letter-spacing:.02em;white-space:nowrap}
+.logo svg{width:28px;height:28px;flex:none}
+.links{display:flex;gap:4px;margin:0;padding:0;list-style:none}
+.links a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 12px;border-radius:999px;font-size:15px;font-weight:500;color:var(--muted);text-decoration:none;transition:color .2s,background .2s}
+.links a:hover{color:#fff;background:rgba(162,140,255,.12)}
+.nav-act{display:flex;align-items:center;gap:8px}
+.snd{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 10px;border-radius:999px;border:0;background:none;color:var(--ink);font:500 14px/1 var(--body);cursor:pointer;white-space:nowrap}
+.snd i{width:9px;height:9px;border-radius:50%;background:#5b5470;box-shadow:0 0 0 0 rgba(127,230,214,0);transition:background .4s,box-shadow .4s}
+.snd[aria-pressed="true"] i{background:var(--teal);box-shadow:0 0 12px 2px rgba(127,230,214,.7)}
+.snd[aria-pressed="false"] i{animation:sndcall 2.6s ease-in-out infinite}
+.snd:hover span,.snd:focus-visible span{text-decoration:underline;text-underline-offset:4px}
+@keyframes sndcall{0%,100%{box-shadow:0 0 0 0 rgba(127,230,214,.55)}60%{box-shadow:0 0 0 7px rgba(127,230,214,0)}}
+
+/* buttons */
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 26px;border-radius:999px;border:1px solid transparent;font:600 16px/1 var(--body);text-decoration:none;cursor:pointer;transition:transform .25s,box-shadow .25s,background .25s}
+.btn.primary{color:#1b0f1c;background:linear-gradient(120deg,#f3cdb5,#e6a98f 55%,#cf94c7);box-shadow:0 0 30px rgba(234,188,162,.35)}
+.btn.primary:hover{transform:translateY(-2px);box-shadow:0 0 44px rgba(234,188,162,.55)}
+.btn.ghost{color:var(--ink);background:rgba(6,5,18,.45);border-color:rgba(200,180,255,.4)}
+.btn,input,select{text-shadow:none}
+.btn.ghost:hover{background:rgba(162,140,255,.18)}
+.btn.sm{min-height:44px;padding:0 18px;font-size:15px}
+
+/* type */
+h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;line-height:1.04;letter-spacing:-.005em}
+h1{font-size:clamp(3rem,8.4vw,6.6rem);max-width:12ch}
+h1 em,h2 em{font-style:italic;color:var(--rose)}
+h2{font-size:clamp(2.2rem,5vw,3.6rem);max-width:18ch;margin-bottom:18px}
+h1:focus,h2:focus{outline:none}
+h3{font-size:1.75rem;line-height:1.1}
+p{margin:0 0 1em}
+main section:not(.hero){text-shadow:0 1px 3px rgba(4,3,12,.85),0 2px 22px rgba(4,3,12,.95)}
+.eyebrow{font:600 12px/1 var(--body);letter-spacing:.22em;text-transform:uppercase;color:var(--teal);margin-bottom:18px}
+.lede{font:400 clamp(1.25rem,2.4vw,1.6rem)/1.45 var(--display);max-width:40ch}
+.muted{color:var(--muted)}
+
+/* hero */
+.hero{position:relative;min-height:100vh;min-height:100svh;display:flex;align-items:flex-end;padding:120px 0 9vh}
+.look{position:absolute;left:0;right:0;top:0;height:46%;touch-action:none}
+.hero-in{position:relative}
+.hero-in::before{content:"";position:absolute;left:-14%;top:-34%;width:92%;height:170%;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse at 34% 55%,rgba(4,3,12,.66) 0%,rgba(4,3,12,.38) 46%,rgba(4,3,12,0) 72%)}
+.hero h1,.hero .sub,.hero .kicker{text-shadow:0 0 28px rgba(4,3,12,.85),0 1px 2px rgba(4,3,12,.7)}
+.kicker{font:600 12px/1.4 var(--body);letter-spacing:.22em;text-transform:uppercase;color:var(--rose);margin-bottom:20px}
+.sub{font-size:clamp(1.05rem,1.9vw,1.25rem);color:#ddd6f4;max-width:44ch;margin:22px 0 30px}
+.hint{margin:26px 0 0;font-size:14px;color:var(--muted);letter-spacing:.02em;text-shadow:0 0 14px rgba(4,3,12,.95)}
+
+/* sections */
+section{padding:clamp(72px,11vw,128px) 0}
+/* text sits in the sky itself: a soft unbounded shade, never a box */
+.panel{position:relative;padding:clamp(8px,2vw,24px)}
+.panel::before,.session::before{content:"";position:absolute;inset:-26% -14%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse closest-side,rgba(4,3,12,.55) 0%,rgba(4,3,12,.3) 60%,rgba(4,3,12,0) 100%)}
+.arch{padding-top:clamp(8px,2vw,24px);text-align:center}
+.arch.panel::before{inset:-14% -10%}
+.arch h2,.arch .lede{margin-left:auto;margin-right:auto}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:0;margin:38px 0 30px;padding:0;text-align:left}
+.facts div{position:relative;padding:18px 20px}
+.facts div::after{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,rgba(200,180,255,0),rgba(200,180,255,.4) 25%,rgba(200,180,255,.4) 75%,rgba(200,180,255,0))}
+.facts dt{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.facts dd{margin:6px 0 0;font:500 1.5rem/1.15 var(--display);color:#fff}
+.arch .body{max-width:60ch;margin:0 auto;color:var(--muted);text-align:left}
+
+/* sessions */
+.head{max-width:640px;margin-bottom:34px}
+.sessions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:18px}
+.session{position:relative;display:flex;flex-direction:column;padding:24px 20px 22px;transition:transform .3s}
+.session:hover{transform:translateY(-3px)}
+.session:hover h3{color:var(--teal)}
+.session .when{display:flex;justify-content:space-between;gap:10px;font:600 13px/1.3 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--teal);margin-bottom:14px}
+.session h3{margin-bottom:10px}
+.session p{color:var(--muted);font-size:15.5px;line-height:1.6}
+.session .foot{position:relative;margin-top:auto;padding-top:16px;display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.session .foot::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,rgba(200,180,255,0),rgba(200,180,255,.4) 20%,rgba(127,230,214,.3) 75%,rgba(127,230,214,0))}
+.price{font:500 2rem/1 var(--display);color:var(--rose);font-variant-numeric:tabular-nums}
+.session .len{font-size:14px;color:var(--muted)}
+.note{margin-top:22px;font-size:15px;color:var(--muted)}
+
+/* sound */
+.tune{display:grid;grid-template-columns:1fr;gap:34px;align-items:center}
+@media(min-width:900px){.tune{grid-template-columns:1.15fr .85fr}}
+.steps{list-style:none;margin:28px 0 0;padding:0;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding:20px 0 20px 58px}
+.steps li::after{content:"";position:absolute;left:0;top:0;width:80%;height:1px;background:linear-gradient(90deg,rgba(200,180,255,.45),rgba(200,180,255,0))}
+.steps li::before{content:counter(s,decimal-leading-zero);position:absolute;left:0;top:18px;font:italic 400 1.9rem/1 var(--display);color:var(--rose)}
+.steps h3{font-size:1.5rem;margin-bottom:6px}
+.steps p{margin:0;color:var(--muted);font-size:15.5px}
+.rings{width:100%;max-width:380px;margin:0 auto;display:block}
+.rings ellipse{fill:none;stroke:rgba(200,180,255,.35)}
+.rings circle{fill:var(--teal)}
+.rings .c2{fill:var(--violet)}.rings .c3{fill:var(--rose)}
+.rings text{fill:var(--muted);font:500 11px var(--body);letter-spacing:.12em}
+
+/* visit */
+.visit{display:grid;gap:22px;grid-template-columns:1fr}
+@media(min-width:860px){.visit{grid-template-columns:1fr 1fr}}
+address{font-style:normal;font:400 1.6rem/1.35 var(--display);margin:10px 0 18px}
+.hours{margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px 24px;font-variant-numeric:tabular-nums}
+.hours dt{color:var(--muted)}
+.hours dd{margin:0;text-align:right}
+.visit h3{margin-bottom:12px}
+.visit p{color:var(--muted)}
+
+/* book */
+.book{text-align:left}
+.book .arch-head{text-align:center;margin-bottom:34px}
+form{display:grid;gap:16px;grid-template-columns:1fr;max-width:720px;margin:0 auto}
+@media(min-width:640px){form{grid-template-columns:1fr 1fr}.full{grid-column:1/-1}}
+label{display:grid;gap:7px;font-size:14px;font-weight:500;color:var(--muted)}
+input,select{font:inherit;font-size:16px;color:var(--ink);background:rgba(4,3,12,.35);border:0;border-bottom:1px solid rgba(200,180,255,.5);border-radius:0;padding:12px 2px;min-height:50px;width:100%;color-scheme:dark}
+input:focus,select:focus{outline:none;border-bottom-color:var(--teal);box-shadow:0 1px 0 0 var(--teal)}
+select option{background:#0c0918}
+form .btn{justify-self:start}
+.thanks{max-width:620px;margin:0 auto;text-align:center;padding:12px 0}
+.thanks h3{color:var(--teal);margin-bottom:10px}
+.thanks:focus{outline:none}
+
+footer{padding:46px 0 52px;color:var(--muted);font-size:14.5px;text-shadow:0 1px 3px rgba(4,3,12,.85),0 2px 22px rgba(4,3,12,.95)}
+footer::before{content:"";position:absolute;left:8%;right:8%;top:0;height:1px;background:linear-gradient(90deg,rgba(200,180,255,0),rgba(200,180,255,.35),rgba(200,180,255,0))}
+.foot-in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:18px 34px}
+footer p{margin:0}
+footer .logo{font-size:22px;color:var(--ink)}
+
+/* tilt chip */
+.chip{position:fixed;z-index:25;right:14px;bottom:calc(16px + var(--safe-b));display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:0 16px 0 12px;border-radius:999px;
+  border:1px solid rgba(200,180,255,.35);background:rgba(7,6,20,.55);color:var(--ink);font:500 14px/1 var(--body);cursor:pointer}
+.chip .sw{position:relative;width:30px;height:18px;border-radius:9px;background:rgba(200,180,255,.25);transition:background .25s}
+.chip .sw::after{content:"";position:absolute;left:3px;top:3px;width:12px;height:12px;border-radius:50%;background:#fff;transition:transform .25s}
+.chip[aria-pressed="true"] .sw{background:var(--teal)}
+.chip[aria-pressed="true"] .sw::after{transform:translateX(12px)}
+
+/* phones: thumb dock */
+@media(max-width:760px){
+  body{font-size:16.5px}
+  .nav-in{min-height:58px}
+  .logo{font-size:21px}
+  .links{position:fixed;left:10px;right:10px;bottom:calc(10px + var(--safe-b));display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:5px;text-shadow:0 1px 3px rgba(4,3,12,.85),0 2px 14px rgba(4,3,12,.95)}
+  .links::before{content:"";position:absolute;inset:-34px -10px -10px;z-index:-1;pointer-events:none;background:linear-gradient(0deg,rgba(4,3,12,.85) 0%,rgba(4,3,12,.55) 60%,rgba(4,3,12,0) 100%)}
+  .nav-in{gap:4px}
+  .snd{padding:0 6px;font-size:13px;gap:6px}
+  .links a{min-height:50px;padding:0 4px;font-size:13px;border-radius:15px}
+  .hero{padding-bottom:calc(108px + var(--safe-b))}
+  .hint{font-size:13px}
+  .chip{bottom:calc(84px + var(--safe-b))}
+  footer{padding-bottom:calc(110px + var(--safe-b))}
+  form .btn{justify-self:stretch}
+  .hours{gap:8px 14px}
+}
+@media(max-width:380px){.logo span{font-size:19px}.btn.sm{padding:0 12px}.snd{font-size:12.5px;padding:0 4px}}
+
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition-duration:.01s!important}
+  .snd i{animation:none!important}
+}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="fallback" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+
+<div class="marks" id="marks">
+  <button class="mark" type="button" data-to="dome" data-yaw="-30" data-pitch="26" aria-label="The Lantern constellation: turn to it and go to The dome">
+    <svg viewBox="0 0 60 40" aria-hidden="true"><path d="M8 30 20 12 32 22 20 34 8 30M32 22 52 8"/><circle cx="8" cy="30" r="1.8"/><circle cx="20" cy="12" r="2.2"/><circle cx="32" cy="22" r="1.6"/><circle cx="20" cy="34" r="1.4"/><circle cx="52" cy="8" r="2"/></svg>
+    <span>The Lantern</span><small>the dome</small>
+  </button>
+  <button class="mark" type="button" data-to="sessions" data-yaw="44" data-pitch="18" aria-label="The Hours constellation: turn to it and go to Sessions">
+    <svg viewBox="0 0 60 40" aria-hidden="true"><path d="M6 12 18 30 30 14 42 30 54 12"/><circle cx="6" cy="12" r="1.8"/><circle cx="18" cy="30" r="1.5"/><circle cx="30" cy="14" r="2.3"/><circle cx="42" cy="30" r="1.5"/><circle cx="54" cy="12" r="1.9"/></svg>
+    <span>The Hours</span><small>sessions</small>
+  </button>
+  <button class="mark" type="button" data-to="sound" data-yaw="124" data-pitch="36" aria-label="The Bell constellation: turn to it and go to The sound">
+    <svg viewBox="0 0 60 40" aria-hidden="true"><path d="M8 32 14 16 30 7 46 16 52 32M30 7 30 24"/><circle cx="8" cy="32" r="1.6"/><circle cx="14" cy="16" r="1.4"/><circle cx="30" cy="7" r="2.4"/><circle cx="46" cy="16" r="1.4"/><circle cx="52" cy="32" r="1.6"/><circle cx="30" cy="24" r="1.3"/></svg>
+    <span>The Bell</span><small>the sound</small>
+  </button>
+  <button class="mark" type="button" data-to="visit" data-yaw="-118" data-pitch="12" aria-label="The Road constellation: turn to it and go to Visit">
+    <svg viewBox="0 0 60 40" aria-hidden="true"><path d="M6 30 20 24 34 22 52 9M34 22 46 34"/><circle cx="6" cy="30" r="1.5"/><circle cx="20" cy="24" r="1.7"/><circle cx="34" cy="22" r="2.2"/><circle cx="52" cy="9" r="1.9"/><circle cx="46" cy="34" r="1.4"/></svg>
+    <span>The Road</span><small>visit</small>
+  </button>
+  <button class="mark" type="button" data-to="book" data-yaw="178" data-pitch="22" aria-label="The Door constellation: turn to it and go to Booking">
+    <svg viewBox="0 0 60 40" aria-hidden="true"><path d="M18 34 18 10 42 10 42 34"/><circle cx="18" cy="34" r="1.5"/><circle cx="18" cy="10" r="2"/><circle cx="42" cy="10" r="2"/><circle cx="42" cy="34" r="1.5"/><circle cx="36" cy="23" r="1.6"/></svg>
+    <span>The Door</span><small>book</small>
+  </button>
+</div>
+
+<header class="nav" id="nav">
+  <a class="skip" href="#dome">Skip to content</a>
+  <div class="wrap nav-in">
+    <a class="logo" href="#top" aria-label="Aurelia Dome, back to top">
+      <svg viewBox="0 0 32 32" fill="none" stroke="#eabca2" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 24a12 12 0 0 1 24 0"/><path d="M8.5 24a7.5 7.5 0 0 1 15 0" opacity=".55"/><path d="M2 24.5h28"/><circle cx="16" cy="8.5" r="1.4" fill="#eabca2" stroke="none"/></svg>
+      <span>Aurelia Dome</span>
+    </a>
+    <nav aria-label="Sections">
+      <ul class="links">
+        <li><a href="#dome">The dome</a></li>
+        <li><a href="#sessions">Sessions</a></li>
+        <li><a href="#sound">Sound</a></li>
+        <li><a href="#visit">Visit</a></li>
+      </ul>
+    </nav>
+    <div class="nav-act">
+      <button class="snd" id="snd" type="button" aria-pressed="false" aria-label="Sound"><i aria-hidden="true"></i><span aria-hidden="true">Turn sound on</span></button>
+      <a class="btn primary sm" href="#book">Book</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="top" aria-labelledby="hero-title">
+    <div class="look" aria-hidden="true"></div>
+    <div class="wrap hero-in">
+      <p class="kicker">Vela Springs · high desert · open Wednesday to Sunday</p>
+      <h1 id="hero-title" tabindex="-1">A sky that <em>listens</em> back.</h1>
+      <p class="sub">Aurelia Dome is a round room under a sky of moving light. Come for light-and-sound evenings, sound baths and nights spent learning the stars.</p>
+      <div class="btns">
+        <a class="btn primary" href="#book">Book an evening</a>
+        <a class="btn ghost" href="#sessions">See the sessions</a>
+      </div>
+      <p class="hint">Drag or tilt to look around. Tap the wall to ring it. Hold still and the light gathers to you.</p>
+    </div>
+  </section>
+
+  <section id="dome" aria-labelledby="dome-h">
+    <div class="wrap">
+      <div class="panel arch">
+        <p class="eyebrow">01 · The dome</p>
+        <h2 id="dome-h" tabindex="-1">A room shaped like the <em>inside</em> of a star.</h2>
+        <p class="lede">Twenty-two metres across and eleven high, with no corners and no front. You lie back on a wool mat and the whole sky turns around you.</p>
+        <dl class="facts">
+          <div><dt>Across</dt><dd>22 metres</dd></div>
+          <div><dt>Mats</dt><dd>48 per session</dd></div>
+          <div><dt>Light</dt><dd>14 projectors, one wall</dd></div>
+          <div><dt>Shell</dt><dd>Rammed earth, 2021</dd></div>
+        </dl>
+        <div class="body">
+          <p>The outer shell is packed from the red clay of the valley floor. It holds the day's heat out and the night's quiet in, so the room sits at 21 °C in July without a single fan you can hear.</p>
+          <p>Inside, a pale fabric skin hangs a metre from the earth wall. Fourteen projectors stitch their light into one sphere on that skin. There is no screen to face, so there is no bad seat.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="sessions" aria-labelledby="sessions-h">
+    <div class="wrap">
+      <div class="head panel">
+        <p class="eyebrow">02 · The sessions</p>
+        <h2 id="sessions-h" tabindex="-1">Four ways to spend an hour under the dome.</h2>
+        <p class="muted">Doors open fifteen minutes before each start. Mats, blankets and eye pillows are on us.</p>
+      </div>
+      <div class="sessions">
+        <article class="session">
+          <p class="when"><span>Thu – Sat</span><time datetime="19:30">19:30</time></p>
+          <h3>Dusk Field</h3>
+          <p>Slow light climbs from the horizon while a live drone fills the room. It ends as the real sky goes dark outside the door.</p>
+          <div class="foot"><span class="price">$38</span><span class="len">60 min</span></div>
+        </article>
+        <article class="session">
+          <p class="when"><span>Tue &amp; Fri</span><time datetime="18:00">18:00</time></p>
+          <h3>Low Tide</h3>
+          <p>A sound bath with crystal bowls, a 36-inch gong and the room's own hum. The light stays low and deep blue the whole way through.</p>
+          <div class="foot"><span class="price">$32</span><span class="len">75 min</span></div>
+        </article>
+        <article class="session">
+          <p class="when"><span>New-moon Saturdays</span><time datetime="21:30">21:30</time></p>
+          <h3>Night Sky</h3>
+          <p>Our resident astronomer maps tonight's sky onto the dome, star by star. Then we walk out to the roof telescope to find them for real.</p>
+          <div class="foot"><span class="price">$45</span><span class="len">90 min</span></div>
+        </article>
+        <article class="session">
+          <p class="when"><span>Sunday</span><time datetime="05:45">05:45</time></p>
+          <h3>First Light</h3>
+          <p>A quiet sunrise bath. The dome warms from indigo to rose gold as the sun clears the ridge. Mint tea on the terrace after.</p>
+          <div class="foot"><span class="price">$28</span><span class="len">50 min</span></div>
+        </article>
+      </div>
+      <p class="note panel">Under-12s pay half. Every session is on the floor; ask for a reclining chair when you book and we will set one out.</p>
+    </div>
+  </section>
+
+  <section id="sound" aria-labelledby="sound-h">
+    <div class="wrap">
+      <div class="panel tune">
+        <div>
+          <p class="eyebrow">03 · The sound</p>
+          <h2 id="sound-h" tabindex="-1">Tuned to the room, not the other way round.</h2>
+          <p class="lede">A dome is a hard room for sound. Everything focuses at the centre and comes back twice. We spent a winter fixing that.</p>
+          <ol class="steps">
+            <li><h3>38 speakers in three rings</h3><p>Sixteen at ear height, fourteen mid-wall and eight at the crown, with two subwoofers under the floor. A note can start at any point on the sky and travel across it.</p></li>
+            <li><h3>Echo cut from six seconds to two</h3><p>Felt baffles behind the fabric skin soak up the focus at the centre. What is left is long enough to bloom and short enough to stay clear.</p></li>
+            <li><h3>Everything pitched to 55 hertz</h3><p>The room rings most at 55 Hz, a low A. Every drone, bowl and bell we play sits on that note, so the building hums along with it.</p></li>
+          </ol>
+        </div>
+        <svg class="rings" viewBox="0 0 300 300" aria-hidden="true">
+          <ellipse cx="150" cy="210" rx="130" ry="34"/><ellipse cx="150" cy="150" rx="104" ry="27"/><ellipse cx="150" cy="92" rx="58" ry="15"/>
+          <g><circle cx="20" cy="210" r="3.5"/><circle cx="280" cy="210" r="3.5"/><circle cx="62" cy="233" r="3.5"/><circle cx="238" cy="233" r="3.5"/><circle cx="150" cy="244" r="3.5"/><circle cx="62" cy="187" r="3.5"/><circle cx="238" cy="187" r="3.5"/><circle cx="150" cy="176" r="3.5"/></g>
+          <g class="c2"><circle class="c2" cx="46" cy="150" r="3.2"/><circle class="c2" cx="254" cy="150" r="3.2"/><circle class="c2" cx="100" cy="173" r="3.2"/><circle class="c2" cx="200" cy="173" r="3.2"/><circle class="c2" cx="100" cy="127" r="3.2"/><circle class="c2" cx="200" cy="127" r="3.2"/></g>
+          <g><circle class="c3" cx="92" cy="92" r="3"/><circle class="c3" cx="208" cy="92" r="3"/><circle class="c3" cx="150" cy="107" r="3"/><circle class="c3" cx="150" cy="77" r="3"/></g>
+          <text x="150" y="282" text-anchor="middle">EAR · MID-WALL · CROWN</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <section id="visit" aria-labelledby="visit-h">
+    <div class="wrap">
+      <div class="head panel">
+        <p class="eyebrow">04 · Visit</p>
+        <h2 id="visit-h" tabindex="-1">At the end of Old Mesa Road.</h2>
+        <p class="muted">Forty minutes past the last gas station. Fill up in Marlow on the way in.</p>
+      </div>
+      <div class="visit">
+        <div class="panel">
+          <h3>Find us</h3>
+          <address>Aurelia Dome<br>41 Old Mesa Road<br>Vela Springs, Painted Basin</address>
+          <p>We keep the road dark after sunset so the sky stays clear. Follow the red lanterns from the gate and park on the gravel lot. Sixty free spaces.</p>
+          <p>Bring layers. The desert drops to 4 °C on winter nights.</p>
+        </div>
+        <div class="panel">
+          <h3>Hours</h3>
+          <dl class="hours">
+            <dt>Monday – Tuesday</dt><dd>Closed</dd>
+            <dt>Wednesday – Friday</dt><dd>17:00 – 23:00</dd>
+            <dt>Saturday</dt><dd>05:30 – 23:30</dd>
+            <dt>Sunday</dt><dd>05:30 – 21:00</dd>
+            <dt>Box office</dt><dd>(575) 555-0142</dd>
+          </dl>
+          <p style="margin-top:18px">The terrace café pours tea and hot chocolate from an hour before the first session.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="book" aria-labelledby="book-h">
+    <div class="wrap">
+      <div class="panel arch book">
+        <div class="arch-head">
+          <p class="eyebrow">05 · Book</p>
+          <h2 id="book-h" tabindex="-1">Hold your mats for <em>a night</em> under the dome.</h2>
+          <p class="muted">Seats open eight weeks ahead. Send a request and we hold your mats for 48 hours, then confirm by email the same day.</p>
+        </div>
+        <form id="form">
+          <label class="full">Session
+            <select name="session" required>
+              <option value="Dusk Field">Dusk Field · Thu – Sat 19:30 · $38</option>
+              <option value="Low Tide">Low Tide · Tue &amp; Fri 18:00 · $32</option>
+              <option value="Night Sky">Night Sky · new-moon Sat 21:30 · $45</option>
+              <option value="First Light">First Light · Sun 05:45 · $28</option>
+            </select>
+          </label>
+          <label>Date<input type="date" name="date" required></label>
+          <label>Guests<input type="number" name="guests" min="1" max="8" value="2" required></label>
+          <label>Name<input type="text" name="name" autocomplete="name" required></label>
+          <label>Email<input type="email" name="email" autocomplete="email" required></label>
+          <button class="btn primary full" type="submit">Request mats</button>
+        </form>
+        <div class="thanks" id="thanks" role="status" tabindex="-1" hidden>
+          <h3>Your mats are held.</h3>
+          <p id="thanks-msg">We will confirm by email today.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot-in">
+    <div>
+      <a class="logo" href="#top"><span>Aurelia Dome</span></a>
+      <p style="margin-top:10px">41 Old Mesa Road, Vela Springs · (575) 555-0142</p>
+    </div>
+    <div>
+      <p>Wednesday to Sunday · sessions from 05:45 to 21:30</p>
+      <p>A dark-sky venue: no lights above the horizon after dusk.</p>
+    </div>
+    <p>© 2026 Aurelia Dome</p>
+  </div>
+</footer>
+
+<button class="chip" id="tilt" type="button" aria-pressed="false" hidden><span class="sw" aria-hidden="true"></span>Tilt to look</button>
+
+<script>
+{
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+const root = document.documentElement;
+const RMq = matchMedia('(prefers-reduced-motion: reduce)');
+let RM = RMq.matches;
+const coarse = matchMedia('(pointer: coarse)').matches;
+const D2R = Math.PI / 180, LIM = 80 * D2R;
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, t) => a + (b - a) * t;
+const wrapAng = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const norm = (v) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
+const dirYP = (y, p) => [Math.sin(y) * Math.cos(p), Math.sin(p), -Math.cos(y) * Math.cos(p)];
+
+const sndBtn = $('#snd'), chip = $('#tilt'), cv = $('#sky'), fb = $('.fallback');
+
+/* ---------- camera (yaw unlimited, pitch clamped) ---------- */
+const cam = { yaw: 0, pitch: 12 * D2R, fov: 72, fovT: 72, vy: 0, vp: 0, F: [0, 0, -1], R: [1, 0, 0], U: [0, 1, 0], tan: 1, asp: 1 };
+let fovBase = innerWidth < 700 ? 84 : 72, fovKick = 0;
+cam.fov = cam.fovT = fovBase;
+function basis() {
+  const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw), cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+  cam.F = [sy * cp, sp, -cy * cp]; cam.R = [cy, 0, sy]; cam.U = [-sy * sp, cp, cy * sp];
+  cam.tan = Math.tan(cam.fov * D2R / 2); cam.asp = innerWidth / Math.max(1, innerHeight);
+}
+function screenDir(x, y) {
+  const a = ((x / innerWidth) * 2 - 1) * cam.tan * cam.asp, b = (1 - (y / innerHeight) * 2) * cam.tan;
+  return norm([0, 1, 2].map((i) => cam.F[i] + a * cam.R[i] + b * cam.U[i]));
+}
+function project(d) {
+  const z = dot(d, cam.F); if (z < 0.08) return null;
+  const x = dot(d, cam.R) / z / (cam.tan * cam.asp), y = dot(d, cam.U) / z / cam.tan;
+  return [(x * 0.5 + 0.5) * innerWidth, (0.5 - y * 0.5) * innerHeight];
+}
+basis();
+
+/* ---------- WebGL: one full-screen triangle, a ray per pixel ---------- */
+const VS = 'attribute vec2 aP;varying vec2 vUv;void main(){vUv=aP;gl_Position=vec4(aP,0.0,1.0);}';
+const FS_BODY = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+varying vec2 vUv;
+uniform float uTime,uTan,uAsp,uPix,uFade,uDim,uRM,uSwirl;
+uniform vec3 uR,uU,uF,uZen,uHor,uT1,uT2;
+uniform vec4 uRip[8];
+uniform vec4 uHot[5];
+uniform vec4 uGaze;
+float h31(vec3 p){p=fract(p*0.3183099+0.1);p*=17.0;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float vn(vec3 x){vec3 i=floor(x);vec3 f=fract(x);f=f*f*(3.0-2.0*f);
+  return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),
+             mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z);}
+const mat3 M=mat3(0.00,0.80,0.60,-0.80,0.36,-0.48,-0.60,-0.48,0.64);
+float fbm(vec3 p){float a=0.5,s=0.0;for(int i=0;i<3;i++){s+=a*vn(p);p=M*p*2.03;a*=0.5;}return s/0.875;}
+vec3 rot(vec3 v,vec3 k,float a){float c=cos(a),s=sin(a);return v*c+cross(k,v)*s+k*dot(k,v)*(1.0-c);}
+float stars(vec3 d,float N,float prob,float sz){
+  vec3 c=floor(d*N);
+  float h=h31(c+0.37);
+  if(h>prob) return 0.0;
+  vec3 o=vec3(h31(c+11.3),h31(c+27.1),h31(c+41.9))*0.5+0.25;
+  vec3 sd=normalize(c+o);
+  if(dot(abs(floor(sd*N)-c),vec3(1.0))>0.5) return 0.0;
+  float a=length(d-sd);
+  float px=uPix*sz;
+  float hn=h/prob;
+  float tw=0.6+0.4*sin(uTime*(0.7+hn*3.1)+hn*91.0);
+  return exp(-a*a/(px*px))*tw*(0.35+hn*hn*1.5);
+}
+void main(){
+  vec3 d=normalize(uF+vUv.x*uTan*uAsp*uR+vUv.y*uTan*uU);
+  float t=uTime;
+  float rs=0.0,rq=0.0;
+  for(int i=0;i<8;i++){
+    vec4 r=uRip[i];
+    if(r.w<0.0) continue;
+    float s=length(r.xyz);vec3 o=r.xyz/s;
+    float a=acos(clamp(dot(d,o),-1.0,1.0));
+    float rad=r.w*0.72;
+    if(uRM>0.5) rad=min(rad,0.14);
+    float w=0.026+r.w*0.012;
+    float life=exp(-r.w*0.42)*smoothstep(0.0,0.1,r.w);
+    float x=(a-rad)/w;
+    float ring=(exp(-x*x)+0.22*exp(-(rad-a)*3.0)*step(a,rad))*life*s;
+    ring+=exp(-a*a/0.0012)*exp(-r.w*2.5)*s;
+    rs+=ring;rq+=ring*ring;
+  }
+  float cr=max(rs*rs-rq,0.0);
+  vec3 g=uGaze.xyz;
+  float ga=acos(clamp(dot(d,g),-1.0,1.0));
+  float pull=uGaze.w*exp(-ga*2.2);
+  vec3 dw=rot(d,g,pull*(1.4+uSwirl));
+  dw=normalize(g+(dw-g)*(1.0+pull*1.2));
+  vec3 p=dw*1.8+d*rs*0.06;
+  float tt=t*0.028;
+  vec3 q=vec3(fbm(p+vec3(0.0,tt,1.7)),fbm(p+vec3(5.2,-tt,1.3)),fbm(p+vec3(tt*0.7,9.2,2.8)));
+  float f=fbm(p*1.3+q*2.6+vec3(0.0,0.0,tt*1.6));
+  float k=f*15.0-t*0.06;
+  float v=fract(k);float dl=min(v,1.0-v);
+#ifdef NO_DERIV
+  float aa=0.05;
+#else
+  float aa=fwidth(k);
+#endif
+  float fadeAA=smoothstep(0.5,0.08,aa);
+  float th=exp(-dl*dl/(0.0012+aa*aa*0.6))*fadeAA;
+  float v2=fract(k*2.0+0.5);float dl2=min(v2,1.0-v2);
+  float th2=exp(-dl2*dl2/(0.0012+aa*aa*2.4))*0.3*smoothstep(0.25,0.04,aa);
+  float mask=smoothstep(0.42,0.8,q.x+0.18*sin(t*0.05+q.z*5.0));
+  float band=0.3+0.7*smoothstep(-0.4,0.35,d.y);
+  float m=(0.24+mask)*band*(1.0+pull*1.6);
+  float drift=0.5+0.5*sin(t*0.021);
+  vec3 tc=mix(uT1,uT2,smoothstep(0.3,0.7,q.y+0.15*(drift-0.5)));
+  vec3 rose=vec3(0.97,0.68,0.52);
+  tc=mix(tc,rose,smoothstep(0.58,0.82,q.z)*(0.25+0.35*drift));
+  float el=d.y;
+  vec3 sky=mix(uHor*0.6,uZen,smoothstep(-0.05,0.8,el));
+  sky+=uHor*exp(-el*el*16.0)*0.6;
+  sky=mix(sky,uZen*0.3,smoothstep(-0.08,-0.9,el));
+  sky+=tc*q.x*q.y*0.16*band;
+  vec3 col=sky;
+  col+=tc*(th+th2)*m*1.7;
+  col+=tc*m*m*0.32;
+  float st=stars(d,52.0,0.15,1.3)+0.55*stars(d,118.0,0.022,1.0);
+  col+=mix(vec3(0.96,0.94,1.0),uT1,0.2)*st*(1.0-min(m,1.0)*0.6);
+  vec3 rc=mix(vec3(1.0,0.92,0.86),tc,0.4);
+  col+=rc*(rs*0.5+cr*1.1);
+  col+=tc*(th+th2)*m*rs*0.9;
+  vec3 hc=mix(rose,uT1,0.35);
+  for(int i=0;i<5;i++){
+    vec4 h=uHot[i];
+    float a=acos(clamp(dot(d,h.xyz),-1.0,1.0));
+    col+=hc*(exp(-a*a/0.0009)*(0.3+h.w)+exp(-a*a/0.018)*(0.05+h.w*0.14));
+  }
+  col+=mix(tc,rose,0.45)*exp(-ga*ga/0.05)*uGaze.w*0.32;
+  col*=(1.0-uDim)*uFade;
+  col=1.0-exp(-col*1.8);
+  col+=(h31(vec3(gl_FragCoord.xy,fract(t)*61.0))-0.5)/200.0;
+  gl_FragColor=vec4(col,1.0);
+}`;
+
+let gl = null, L = {}, scale = 1;
+const DPR_MAX = 1.5;
+function makeGL() {
+  let g;
+  try { g = cv.getContext('webgl', { antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance' }); } catch (e) { g = null; }
+  if (!g) return null;
+  const ext = g.getExtension('OES_standard_derivatives');
+  const src = (ext ? '#extension GL_OES_standard_derivatives : enable\n' : '#define NO_DERIV\n') + FS_BODY;
+  const sh = (type, s) => { const o = g.createShader(type); g.shaderSource(o, s); g.compileShader(o); if (!g.getShaderParameter(o, g.COMPILE_STATUS)) { console.warn(g.getShaderInfoLog(o)); return null; } return o; };
+  const vs = sh(g.VERTEX_SHADER, VS), fs = sh(g.FRAGMENT_SHADER, src);
+  if (!vs || !fs) return null;
+  const pr = g.createProgram(); g.attachShader(pr, vs); g.attachShader(pr, fs); g.linkProgram(pr);
+  if (!g.getProgramParameter(pr, g.LINK_STATUS)) return null;
+  g.useProgram(pr);
+  const buf = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, buf);
+  g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW);
+  const loc = g.getAttribLocation(pr, 'aP'); g.enableVertexAttribArray(loc); g.vertexAttribPointer(loc, 2, g.FLOAT, false, 0, 0);
+  ['uTime', 'uTan', 'uAsp', 'uPix', 'uFade', 'uDim', 'uRM', 'uSwirl', 'uR', 'uU', 'uF', 'uZen', 'uHor', 'uT1', 'uT2', 'uGaze'].forEach((n) => { L[n] = g.getUniformLocation(pr, n); });
+  L.uRip = g.getUniformLocation(pr, 'uRip[0]'); L.uHot = g.getUniformLocation(pr, 'uHot[0]');
+  return g;
+}
+gl = makeGL();
+if (!gl) root.classList.add('nogl');
+cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); gl = null; root.classList.add('nogl'); });
+
+{ // keep the first canvas under ~1.8M pixels before the frame guard even starts
+  const d = Math.min(devicePixelRatio || 1, DPR_MAX);
+  scale = Math.min(1, Math.sqrt(1.8e6 / (innerWidth * innerHeight * d * d)));
+}
+let dirty = true;
+function resize() {
+  const d = Math.min(devicePixelRatio || 1, DPR_MAX) * scale;
+  const w = Math.max(1, Math.round(innerWidth * d)), h = Math.max(1, Math.round(innerHeight * d));
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  if (gl) gl.viewport(0, 0, w, h);
+  basis(); dirty = true; scrollFlag = true;
+}
+
+/* ---------- world state ---------- */
+const PAL = [
+  [[.020, .018, .075], [.20, .085, .30], [.26, .86, .78], [.56, .38, 1.0]],
+  [[.026, .016, .085], [.30, .11, .28], [.96, .64, .50], [.52, .36, 1.0]],
+  [[.010, .030, .070], [.05, .20, .25], [.30, .95, .80], [.36, .46, 1.0]],
+  [[.040, .012, .085], [.24, .07, .34], [.76, .42, 1.0], [.95, .56, .70]],
+  [[.020, .018, .055], [.27, .14, .15], [.98, .70, .46], [.42, .60, .96]],
+  [[.028, .020, .095], [.15, .10, .36], [.56, .86, 1.0], [.96, .63, .55]]
+];
+// one pentatonic mode per section; all share the root and fifth of the drone (A)
+const MODES = [[0, 2, 4, 7, 9], [0, 3, 5, 7, 10], [0, 2, 5, 7, 10], [0, 2, 5, 7, 9], [0, 3, 5, 7, 10], [0, 2, 4, 7, 9]];
+let mode = MODES[0];
+const pal = PAL[0].map((c) => c.slice());
+const secs = ['top', 'dome', 'sessions', 'sound', 'visit', 'book'].map((id) => document.getElementById(id));
+let secIdx = 0, scrollFlag = true;
+
+const rip = Array.from({ length: 8 }, () => ({ d: [0, 0, -1], s: 0, age: -1, hit: 0 }));
+const ripU = new Float32Array(32);
+function spawnRipple(d, s) {
+  const slot = rip.find((r) => r.age < 0) || rip.reduce((a, b) => (b.age > a.age ? b : a));
+  slot.d = d; slot.s = s; slot.age = 0; slot.hit = 0; dirty = true;
+}
+const hots = $$('.mark').map((el) => ({ el, d: dirYP(+el.dataset.yaw * D2R, +el.dataset.pitch * D2R), hover: 0, hv: 0, flash: 0, sec: document.getElementById(el.dataset.to) }));
+const hotU = new Float32Array(20);
+
+let T = RM ? 24 : 30, fadeV = 0.14, fadeT = null, dimV = 0, dwellV = 0, swirl = 0, gaze = [0, 0, -1];
+let entered = false, turn = null, idleT = 0, nextIdle = 0, speed = 0, lastType = 'mouse';
+let dragging = false, hoverSky = false, dwellOn = false, bloomed = false;
+const still = { x: 0, y: 0, t: performance.now() };
+const ptrs = new Map();
+let pinch0 = 0, pinchFov = 0;
+
+const noteFreq = (i) => 220 * Math.pow(2, (mode[i % 5] + 12 * Math.floor(i / 5)) / 12);
+const noteFromEl = (el) => noteFreq(clamp(Math.round((el / D2R + 80) / 160 * 10), 0, 10));
+const hotFreq = (i) => 220 * Math.pow(2, mode[i] / 12);
+
+/* ---------- sound ---------- */
+const A = { ctx: null, on: false, sus: 0 };
+let master, bus, droneLP, droneG, airG, airBP;
+const hotG = [], hotO = [], voices = [];
+function setPos(p, d, r) {
+  const x = d[0] * r, y = d[1] * r, z = d[2] * r;
+  if (p.positionX) { p.positionX.value = x; p.positionY.value = y; p.positionZ.value = z; } else p.setPosition(x, y, z);
+}
+function panner(d, r) {
+  const p = A.ctx.createPanner();
+  p.panningModel = 'HRTF'; p.distanceModel = 'inverse'; p.refDistance = 1; p.rolloffFactor = 0.8;
+  setPos(p, d, r || 1.5); return p;
+}
+function impulse(c, sec) {
+  const len = Math.floor(c.sampleRate * sec), b = c.createBuffer(2, len, c.sampleRate);
+  for (let ch = 0; ch < 2; ch++) { const a = b.getChannelData(ch); let lp = 0; for (let i = 0; i < len; i++) { lp += ((Math.random() * 2 - 1) - lp) * 0.35; a[i] = lp * Math.pow(1 - i / len, 3.2); } }
+  return b;
+}
+function initAudio() {
+  if (A.ctx) return true;
+  const C = window.AudioContext || window.webkitAudioContext;
+  if (!C) return false;
+  const c = A.ctx = new C();
+  const comp = c.createDynamicsCompressor();
+  comp.threshold.value = -24; comp.knee.value = 24; comp.ratio.value = 2.5; comp.attack.value = 0.03; comp.release.value = 0.6;
+  master = c.createGain(); master.gain.value = 0;
+  comp.connect(master); master.connect(c.destination);
+  bus = c.createGain();
+  const dry = c.createGain(); dry.gain.value = 0.6;
+  const wet = c.createGain(); wet.gain.value = 0.7;
+  const verb = c.createConvolver(); verb.buffer = impulse(c, 5.5);
+  const wlp = c.createBiquadFilter(); wlp.type = 'lowpass'; wlp.frequency.value = 3200;
+  bus.connect(dry); dry.connect(comp); bus.connect(verb); verb.connect(wlp); wlp.connect(wet); wet.connect(comp);
+  // drone: pure root, fifth and octave sines, each breathing on its own slow cycle, anchored ahead of the start view
+  droneLP = c.createBiquadFilter(); droneLP.type = 'lowpass'; droneLP.frequency.value = 600; droneLP.Q.value = 0.5;
+  droneG = c.createGain(); droneG.gain.value = 0.36;
+  const dp = panner(norm([0, 0.2, -1]), 1.4);
+  droneLP.connect(droneG); droneG.connect(dp); dp.connect(bus);
+  [[110, 0.2, 0.031], [165, 0.07, 0.047], [220, 0.06, 0.059]].forEach(([f, gv, br]) => {
+    const o = c.createOscillator(); o.type = 'sine'; o.frequency.value = f;
+    const g = c.createGain(); g.gain.value = gv; o.connect(g); g.connect(droneLP); o.start();
+    const l = c.createOscillator(); l.frequency.value = br;
+    const lg = c.createGain(); lg.gain.value = gv * 0.6; l.connect(lg); lg.connect(g.gain); l.start();
+  });
+  // air: soft filtered noise, anchored behind
+  const nb = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), nd = nb.getChannelData(0);
+  for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+  const ns = c.createBufferSource(); ns.buffer = nb; ns.loop = true;
+  airBP = c.createBiquadFilter(); airBP.type = 'bandpass'; airBP.frequency.value = 600; airBP.Q.value = 0.5;
+  const alp = c.createBiquadFilter(); alp.type = 'lowpass'; alp.frequency.value = 1400;
+  airG = c.createGain(); airG.gain.value = 0.008;
+  const ap = panner(norm([0.5, 0.6, 0.9]), 1.6);
+  ns.connect(airBP); airBP.connect(alp); alp.connect(airG); airG.connect(ap); ap.connect(bus); ns.start();
+  // a soft tone sitting at each hotspot
+  hots.forEach((h, i) => {
+    const o = c.createOscillator(); o.type = 'sine'; o.frequency.value = hotFreq(i);
+    const o2 = c.createOscillator(); o2.type = 'sine'; o2.frequency.value = hotFreq(i) * 2;
+    const g2 = c.createGain(); g2.gain.value = 0.08;
+    const g = c.createGain(); g.gain.value = 0;
+    const p = panner(h.d, 1.5);
+    o.connect(g); o2.connect(g2); g2.connect(g); g.connect(p); p.connect(bus);
+    o.start(); o2.start(); hotO.push([o, o2]); hotG.push(g);
+  });
+  return true;
+}
+const live = () => A.on && A.ctx && A.ctx.state === 'running';
+function setSound(on) {
+  if (on && !initAudio()) return;
+  A.on = on; sndBtn.setAttribute('aria-pressed', String(on)); sndBtn.lastChild.textContent = on ? 'Sound on' : 'Turn sound on';
+  const c = A.ctx; if (!c) return;
+  const t = c.currentTime;
+  if (on) c.resume();
+  master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value, t);
+  master.gain.linearRampToValueAtTime(on ? 0.26 : 0, t + (on ? 2.5 : 0.5));
+  clearTimeout(A.sus);
+  if (!on) A.sus = setTimeout(() => { if (!A.on) c.suspend(); }, 650);
+}
+function addVoice(v, last) {
+  voices.push(v);
+  last.onended = () => { v.out.disconnect(); const i = voices.indexOf(v); if (i >= 0) voices.splice(i, 1); };
+  while (voices.length > 12) { // steal the oldest
+    const o = voices.shift(), t = A.ctx.currentTime;
+    o.out.gain.cancelScheduledValues(t); o.out.gain.setTargetAtTime(0, t, 0.015);
+    o.oscs.forEach((x) => { try { x.stop(t + 0.08); } catch (e) {} });
+  }
+}
+// soft glass tone: a pure sine with quiet harmonic overtones, placed in 3D; behind you is quieter and darker
+function bell(d, f, amp, dur) {
+  if (!live()) return;
+  const c = A.ctx, t = c.currentTime + 0.01; dur = dur || 3.6;
+  const front = (dot(d, cam.F) + 1) / 2;
+  const out = c.createGain(); out.gain.value = amp * 0.8 * (0.6 + 0.4 * front);
+  const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1200 + 1600 * front * front; lp.Q.value = 0.4;
+  const p = panner(d, 1.5);
+  out.connect(lp); lp.connect(p); p.connect(bus);
+  // partials: [ratio, gain, share of the decay]; all harmonic, so nothing beats or clangs
+  const oscs = [[1, 1, 1], [2, 0.16, 0.5], [3, 0.05, 0.3]].map(([r, gv, dk]) => {
+    const o = c.createOscillator(); o.type = 'sine'; o.frequency.value = f * r;
+    const g = c.createGain();
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gv, t + 0.035); g.gain.setTargetAtTime(0, t + 0.035, dur * dk / 4);
+    o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.1); return o;
+  });
+  addVoice({ oscs, out }, oscs[0]);
+}
+// slow swell for the dwell bloom
+function pad(d, f, amp) {
+  if (!live()) return;
+  const c = A.ctx, t = c.currentTime;
+  const out = c.createGain();
+  out.gain.setValueAtTime(0, t); out.gain.linearRampToValueAtTime(amp, t + 2); out.gain.setTargetAtTime(0, t + 2.6, 1.2);
+  const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1100;
+  const p = panner(d, 1.4);
+  out.connect(lp); lp.connect(p); p.connect(bus);
+  const oscs = [[f, 'sine', 0.6], [f * 2, 'sine', 0.12], [110, 'sine', 0.35]].map(([fr, ty, gv]) => {
+    const o = c.createOscillator(); o.type = ty; o.frequency.value = fr;
+    const g = c.createGain(); g.gain.value = gv; o.connect(g); g.connect(out); o.start(t); o.stop(t + 7); return o;
+  });
+  addVoice({ oscs, out }, oscs[0]);
+}
+function setMode(k) {
+  mode = MODES[k];
+  if (A.ctx) { const t = A.ctx.currentTime; hotO.forEach(([o, o2], i) => { o.frequency.setTargetAtTime(hotFreq(i), t, 0.6); o2.frequency.setTargetAtTime(hotFreq(i) * 2, t, 0.6); }); }
+}
+function audioTick() {
+  if (!live()) return;
+  const c = A.ctx, t = c.currentTime, Ls = c.listener, F = cam.F, U = cam.U;
+  if (Ls.forwardX) {
+    Ls.forwardX.setTargetAtTime(F[0], t, 0.04); Ls.forwardY.setTargetAtTime(F[1], t, 0.04); Ls.forwardZ.setTargetAtTime(F[2], t, 0.04);
+    Ls.upX.setTargetAtTime(U[0], t, 0.04); Ls.upY.setTargetAtTime(U[1], t, 0.04); Ls.upZ.setTargetAtTime(U[2], t, 0.04);
+  } else Ls.setOrientation(F[0], F[1], F[2], U[0], U[1], U[2]);
+  const sp = clamp(speed / 2.5, 0, 1), pn = cam.pitch / LIM;
+  const scrollP = clamp(scrollY / Math.max(1, root.scrollHeight - innerHeight), 0, 1);
+  droneLP.frequency.setTargetAtTime(clamp(560 + 140 * pn - 120 * scrollP + 160 * sp, 380, 900), t, 1.2);
+  droneG.gain.setTargetAtTime(0.36 - 0.1 * scrollP, t, 1.0);
+  airG.gain.setTargetAtTime(0.006 + 0.014 * sp, t, 0.6);
+  airBP.frequency.setTargetAtTime(520 + 380 * sp + 120 * pn, t, 0.8);
+  hots.forEach((h, i) => { const f = Math.max(0, dot(h.d, F)); hotG[i].gain.setTargetAtTime(0.022 * Math.pow(f, 10) + 0.014 * h.hv, t, 0.5); });
+}
+function buzz(ms) { if (entered && lastType !== 'mouse' && 'vibrate' in navigator) { try { navigator.vibrate(ms); } catch (e) {} } }
+
+/* ---------- device orientation ---------- */
+const DOE = window.DeviceOrientationEvent;
+const tilt = { on: false, want: false, got: false, a: 0, b: 0, g: 0, off: 0 };
+function tiltDir() { // the direction out of the back of the phone, as compass heading and pitch
+  const a = tilt.a * D2R, b = tilt.b * D2R, g = tilt.g * D2R;
+  const ca = Math.cos(a), sa = Math.sin(a), sb = Math.sin(b), cb = Math.cos(b), sg = Math.sin(g), cg = Math.cos(g);
+  const x = -ca * sg - sa * sb * cg, y = -sa * sg + ca * sb * cg, z = -cb * cg;
+  return { head: Math.atan2(x, y), pitch: Math.asin(clamp(z, -1, 1)) };
+}
+function setTilt(on) {
+  tilt.on = on && tilt.got;
+  if (tilt.on) tilt.off = cam.yaw - tiltDir().head;
+  chip.setAttribute('aria-pressed', String(tilt.on));
+}
+addEventListener('deviceorientation', (e) => {
+  if (e.beta == null) return;
+  tilt.a = e.alpha || 0; tilt.b = e.beta; tilt.g = e.gamma || 0;
+  if (!tilt.got) { tilt.got = true; if (tilt.want) setTilt(true); }
+});
+function askTilt() {
+  tilt.want = true;
+  if (DOE && typeof DOE.requestPermission === 'function') {
+    DOE.requestPermission().then((s) => { if (s === 'granted') { if (tilt.got) setTilt(true); } else tilt.want = false; }).catch(() => { tilt.want = false; });
+  } else if (tilt.got) setTilt(true);
+}
+chip.addEventListener('click', () => { if (tilt.on) { tilt.want = false; setTilt(false); } else askTilt(); });
+
+/* ---------- entry: straight in, sound off until the nav toggle ---------- */
+function enter() {
+  entered = true;
+  if (coarse && DOE) {
+    chip.hidden = false;
+    // iOS only grants tilt from a gesture, so ask on the first touch
+    if (typeof DOE.requestPermission === 'function') addEventListener('pointerdown', askTilt, { once: true }); else askTilt();
+  }
+  fadeT = { t: 0, dur: RM ? 1.2 : 1.8, f0: fadeV };
+  if (!RM) cam.fov = fovBase - 20;
+  idleT = 0; nextIdle = performance.now() + 6000;
+}
+enter();
+sndBtn.addEventListener('click', () => setSound(!A.on));
+document.addEventListener('visibilitychange', () => {
+  if (!A.ctx) return;
+  if (document.hidden) A.ctx.suspend(); else if (A.on) A.ctx.resume();
+});
+
+/* ---------- turning to a direction ---------- */
+function turnTo(d, cb) {
+  const ty = Math.atan2(d[0], -d[2]), tp = clamp(Math.asin(d[1]), -LIM, LIM), dy = wrapAng(ty - cam.yaw);
+  cam.vy = cam.vp = 0;
+  if (RM) { cam.yaw += dy; cam.pitch = tp; if (tilt.on) tilt.off += dy; basis(); dirty = true; if (cb) cb(); return; }
+  turn = { y0: cam.yaw, dy, p0: cam.pitch, p1: tp, t: 0, dur: 0.9 + Math.abs(dy) * 0.25, cb };
+}
+hots.forEach((h, i) => {
+  h.el.addEventListener('pointerenter', () => { h.hover = 1; });
+  h.el.addEventListener('pointerleave', () => { h.hover = 0; });
+  h.el.addEventListener('focus', () => { h.hover = 1; if (h.el.matches(':focus-visible')) turnTo(h.d); });
+  h.el.addEventListener('blur', () => { h.hover = 0; });
+  h.el.addEventListener('click', () => {
+    h.flash = 1; bell(h.d, hotFreq(i) * 2, 0.16, 3.6); buzz(10); idleT = 0;
+    turnTo(h.d, () => {
+      h.sec.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' });
+      const hd = h.sec.querySelector('h2'); if (hd) hd.focus({ preventScroll: true });
+    });
+  });
+});
+
+/* ---------- pointers: drag, inertia, pinch, tap, dwell ---------- */
+const isSky = (t) => t === cv || t === fb || (t && t.closest && !!t.closest('.look'));
+function tap(x, y) {
+  const d = screenDir(x, y);
+  spawnRipple(d, 1);
+  bell(d, noteFromEl(Math.asin(d[1])), 0.2);
+  buzz(12);
+}
+addEventListener('pointerdown', (e) => {
+  lastType = e.pointerType; idleT = 0;
+  if (!entered || !isSky(e.target)) return;
+  const now = performance.now();
+  ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t0: now, lt: now, moved: false });
+  hoverSky = true; still.x = e.clientX; still.y = e.clientY; still.t = now; dwellOn = false;
+  if (ptrs.size === 1) { dragging = true; turn = null; cam.vy = cam.vp = 0; cv.classList.add('grabbing'); }
+  if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); pinchFov = fovBase; }
+});
+addEventListener('pointermove', (e) => {
+  const now = performance.now();
+  lastType = e.pointerType;
+  const dd = Math.hypot(e.clientX - still.x, e.clientY - still.y);
+  if (dd > 6) { speed = Math.min(5, speed * 0.6 + 0.4 * dd / Math.max(8, now - still.t)); still.x = e.clientX; still.y = e.clientY; still.t = now; dwellOn = false; idleT = 0; }
+  if (e.pointerType === 'mouse' && !ptrs.size) hoverSky = entered && isSky(e.target);
+  const p = ptrs.get(e.pointerId);
+  if (!p) return;
+  const dx = e.clientX - p.x, dy = e.clientY - p.y, dts = Math.max(0.008, (now - p.lt) / 1000);
+  p.x = e.clientX; p.y = e.clientY; p.lt = now;
+  if (Math.hypot(p.x - p.sx, p.y - p.sy) > 6) p.moved = true;
+  if (ptrs.size === 1 && dragging) {
+    const k = cam.fov * D2R / innerHeight, ay = -dx * k, ap = dy * k;
+    if (tilt.on) tilt.off += ay;
+    else { cam.yaw += ay; cam.pitch = clamp(cam.pitch + ap, -LIM, LIM); }
+    cam.vy = lerp(cam.vy, ay / dts, 0.5); cam.vp = lerp(cam.vp, ap / dts, 0.5);
+    dirty = true;
+  } else if (ptrs.size === 2 && pinch0 > 0) {
+    const [a, b] = [...ptrs.values()];
+    fovBase = clamp(pinchFov * pinch0 / Math.max(10, Math.hypot(a.x - b.x, a.y - b.y)), 50, 95);
+  }
+});
+function release(e, cancelled) {
+  const p = ptrs.get(e.pointerId); if (!p) return;
+  ptrs.delete(e.pointerId);
+  if (!cancelled && !p.moved && performance.now() - p.t0 < 450 && ptrs.size === 0) tap(e.clientX, e.clientY);
+  if (ptrs.size < 2) pinch0 = 0;
+  if (!ptrs.size) {
+    dragging = false; cv.classList.remove('grabbing');
+    if (RM || cancelled || tilt.on) cam.vy = cam.vp = 0;
+    if (e.pointerType !== 'mouse') hoverSky = false;
+  }
+}
+addEventListener('pointerup', (e) => release(e, false));
+addEventListener('pointercancel', (e) => release(e, true));
+document.addEventListener('pointerout', (e) => { if (!e.relatedTarget && e.pointerType === 'mouse') hoverSky = false; });
+addEventListener('wheel', (e) => {
+  if (!entered) return;
+  if ((e.ctrlKey || e.metaKey) && isSky(e.target)) { // trackpad pinch: a lasting zoom
+    e.preventDefault(); fovBase = clamp(fovBase + e.deltaY * 0.12, 50, 95);
+  } else { // plain wheel still scrolls the page; the dome breathes with it
+    fovKick = clamp(fovKick + e.deltaY * 0.012, -7, 9);
+  }
+}, { passive: false });
+addEventListener('scroll', () => { scrollFlag = true; dirty = true; idleT = 0; }, { passive: true });
+addEventListener('resize', resize);
+RMq.addEventListener && RMq.addEventListener('change', (e) => { RM = e.matches; dirty = true; });
+
+/* ---------- booking ---------- */
+{
+  const form = $('#form'), thanks = $('#thanks'), date = form.querySelector('[name=date]');
+  const iso = (d) => d.toISOString().slice(0, 10);
+  const today = new Date(); date.min = iso(today); date.max = iso(new Date(today.getTime() + 56 * 864e5));
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const fd = new FormData(form), n = +fd.get('guests');
+    $('#thanks-msg').textContent = n + (n === 1 ? ' mat' : ' mats') + ' for ' + fd.get('session') + ' on ' + fd.get('date') + '. We will confirm to ' + fd.get('email') + ' today.';
+    form.hidden = true; thanks.hidden = false; thanks.focus();
+    spawnRipple(cam.F, 1.3); bell(cam.F, noteFreq(5), 0.16, 4); pad(cam.F, noteFreq(2), 0.05);
+  });
+}
+
+/* ---------- frame ---------- */
+let last = performance.now(), tick = 0;
+const guard = { acc: 0, n: 0, skip: 1 };
+function placeMarks() {
+  hots.forEach((h) => {
+    const p = project(h.d), s = h.el.style;
+    if (p && p[0] > -90 && p[0] < innerWidth + 90 && p[1] > -90 && p[1] < innerHeight + 90) {
+      s.transform = 'translate3d(' + p[0].toFixed(1) + 'px,' + p[1].toFixed(1) + 'px,0)';
+      const face = clamp((dot(h.d, cam.F) - 0.25) * 2.4, 0, 1);
+      s.opacity = (Math.max(face, h.hv) * (1 - dimV * 0.8) * fadeV).toFixed(3);
+      h.el.classList.toggle('off', face < 0.05 && !h.hv);
+    } else { s.opacity = '0'; h.el.classList.add('off'); }
+  });
+}
+function draw() {
+  gl.uniform1f(L.uTime, T); gl.uniform1f(L.uTan, cam.tan); gl.uniform1f(L.uAsp, cam.asp);
+  gl.uniform1f(L.uPix, 2 * cam.tan / cv.height); gl.uniform1f(L.uFade, fadeV); gl.uniform1f(L.uDim, dimV);
+  gl.uniform1f(L.uRM, RM ? 1 : 0); gl.uniform1f(L.uSwirl, swirl);
+  gl.uniform3fv(L.uR, cam.R); gl.uniform3fv(L.uU, cam.U); gl.uniform3fv(L.uF, cam.F);
+  gl.uniform3fv(L.uZen, pal[0]); gl.uniform3fv(L.uHor, pal[1]); gl.uniform3fv(L.uT1, pal[2]); gl.uniform3fv(L.uT2, pal[3]);
+  gl.uniform4fv(L.uRip, ripU); gl.uniform4fv(L.uHot, hotU);
+  gl.uniform4f(L.uGaze, gaze[0], gaze[1], gaze[2], dwellV * (RM ? 0.35 : 1));
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+}
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (document.hidden) { last = now; return; }
+  const raw = (now - last) / 1000; last = now;
+  const dt = Math.min(0.05, raw);
+  // frame-time guard: step the render scale down while frames run slow
+  if (gl && !RM) {
+    guard.acc += raw; guard.n++;
+    if (guard.n >= 45) {
+      const avg = guard.acc / guard.n; guard.acc = guard.n = 0;
+      if (guard.skip > 0) guard.skip--;
+      else if (avg > 0.022 && scale > 0.42) { scale = Math.max(0.42, scale * 0.8); resize(); }
+    }
+  }
+  if (!RM) T += dt;
+  speed *= Math.exp(-dt * 3);
+  idleT += dt;
+
+  // camera
+  if (turn) {
+    turn.t += dt;
+    const x = Math.min(1, turn.t / turn.dur), e = x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+    cam.yaw = turn.y0 + turn.dy * e; cam.pitch = lerp(turn.p0, turn.p1, e); dirty = true;
+    if (x >= 1) { const cb = turn.cb; turn = null; if (tilt.on) tilt.off = cam.yaw - tiltDir().head; if (cb) cb(); }
+  } else if (tilt.on) {
+    const td = tiltDir(), k = 1 - Math.exp(-dt * 9);
+    cam.yaw += wrapAng(td.head + tilt.off - cam.yaw) * k;
+    cam.pitch = lerp(cam.pitch, clamp(td.pitch, -LIM, LIM), k); dirty = true;
+  } else if (!dragging && !RM && (Math.abs(cam.vy) > 1e-4 || Math.abs(cam.vp) > 1e-4)) {
+    cam.yaw += cam.vy * dt; cam.pitch = clamp(cam.pitch + cam.vp * dt, -LIM, LIM);
+    const dmp = Math.exp(-dt * 2.8); cam.vy *= dmp; cam.vp *= dmp; dirty = true;
+  }
+  if (dragging) { const dmp = Math.exp(-dt * 10); cam.vy *= dmp; cam.vp *= dmp; }
+  const sp = clamp(scrollY / Math.max(1, innerHeight), 0, 1);
+  if (entered && !RM && !dragging && !turn && sp > 0) { const r = 0.03 * sp * dt; if (tilt.on) tilt.off += r; else cam.yaw += r; dirty = true; }
+  fovKick *= Math.exp(-dt * 1.6);
+  cam.fovT = clamp(fovBase + fovKick, 50, 95);
+  if (Math.abs(cam.fov - cam.fovT) > 0.01) { cam.fov += (cam.fovT - cam.fov) * (1 - Math.exp(-dt * (RM ? 14 : 2.2))); dirty = true; }
+  basis();
+
+  // threshold fade-up
+  if (fadeT) {
+    fadeT.t += dt; const x = Math.min(1, fadeT.t / fadeT.dur);
+    fadeV = lerp(fadeT.f0, 1, RM ? x : x * x * (3 - 2 * x)); dirty = true;
+    if (x >= 1) fadeT = null;
+  }
+  // scroll: section palette, mode, dim
+  if (scrollFlag) {
+    scrollFlag = false;
+    const mid = innerHeight * 0.55; let k = 0;
+    secs.forEach((s, i) => { if (s.getBoundingClientRect().top < mid) k = i; });
+    if (k !== secIdx) { secIdx = k; setMode(k); }
+  }
+  const pk = 1 - Math.exp(-dt * (RM ? 4 : 1.1));
+  let pd = 0;
+  PAL[secIdx].forEach((c, i) => c.forEach((v, j) => { const dv = v - pal[i][j]; pal[i][j] += dv * pk; pd += Math.abs(dv); }));
+  if (pd > 0.002) dirty = true;
+  const dimT = sp * 0.3 + (secIdx > 0 ? 0.06 : 0);
+  if (Math.abs(dimT - dimV) > 0.001) { dimV += (dimT - dimV) * (1 - Math.exp(-dt * 3)); dirty = true; }
+
+  // dwell: hold still ~1s and the threads gather and swirl toward that point
+  const want = entered && hoverSky && !turn && ptrs.size <= 1 && now - still.t > 1000;
+  if (want && !dwellOn) { dwellOn = true; bloomed = false; gaze = screenDir(still.x, still.y); }
+  if (!want) dwellOn = false;
+  const dTarget = dwellOn ? 1 : 0;
+  if (Math.abs(dTarget - dwellV) > 0.002) { dwellV += (dTarget - dwellV) * (1 - Math.exp(-dt * (dwellOn ? 0.7 : 1.6))); dirty = true; }
+  if (dwellOn) swirl += dt * 0.25 * dwellV; else if (dwellV < 0.01) swirl = 0;
+  if (dwellOn && !bloomed && dwellV > 0.6) { bloomed = true; pad(gaze, noteFromEl(Math.asin(gaze[1])), 0.07); buzz(10); }
+
+  // ripples: age them, and ring each hotspot they reach
+  rip.forEach((r, i) => {
+    if (r.age >= 0) {
+      r.age += dt;
+      if (r.age > 7) r.age = -1;
+      else {
+        dirty = true;
+        const rad = RM ? Math.min(r.age * 0.72, 0.14) : r.age * 0.72, life = Math.exp(-r.age * 0.42) * r.s;
+        hots.forEach((h, j) => {
+          if (r.hit & (1 << j)) return;
+          if (rad >= Math.acos(clamp(dot(r.d, h.d), -1, 1))) {
+            r.hit |= 1 << j;
+            if (life > 0.08) { h.flash = Math.min(1.2, h.flash + life); bell(h.d, hotFreq(j) * 2, 0.03 * life, 3); }
+          }
+        });
+      }
+    }
+    ripU[i * 4] = r.d[0] * r.s; ripU[i * 4 + 1] = r.d[1] * r.s; ripU[i * 4 + 2] = r.d[2] * r.s; ripU[i * 4 + 3] = r.age;
+  });
+  hots.forEach((h, i) => {
+    h.flash *= Math.exp(-dt * 1.8);
+    const hv = h.hv; h.hv += (h.hover - h.hv) * (1 - Math.exp(-dt * 6));
+    if (h.flash > 0.01 || Math.abs(hv - h.hv) > 0.002) dirty = true;
+    hotU[i * 4] = h.d[0]; hotU[i * 4 + 1] = h.d[1]; hotU[i * 4 + 2] = h.d[2]; hotU[i * 4 + 3] = Math.min(1.4, h.hv * 0.7 + h.flash);
+  });
+
+  // presence: when nobody touches anything, the dome rings itself, softly
+  if (entered && !RM && idleT > 5 && now > nextIdle) {
+    nextIdle = now + 8000 + Math.random() * 7000;
+    const d = dirYP(cam.yaw + (Math.random() - 0.5) * 2.2, clamp(cam.pitch + Math.random() * 0.9 - 0.2, -1.2, 1.3));
+    spawnRipple(d, 0.55); bell(d, noteFromEl(Math.asin(d[1])), 0.035, 4.5);
+  }
+
+  if (gl && (!RM || dirty)) draw();
+  if (dirty || !RM) placeMarks();
+  dirty = false;
+  if (++tick % 3 === 0) audioTick();
+}
+resize();
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+:root {
+  --color-surface: #f6f1e7;
+  --color-ink: #1d1a16;
+  --color-accent: #b4411f;
+  --font-display: "Fraunces", serif;
+  --font-body: "Public Sans", sans-serif;
+}
+body { font-size: 1rem; font-family: var(--font-body); }
+:focus-visible { box-shadow: 0 0 0 2px var(--color-accent); }
+.menu { box-shadow: 0 8px 24px rgba(29, 26, 22, 0.12); }
+/* regex-threshold probe, not a style example */
+.menu-probe { box-shadow: 0 0 20px rgba(0,0,0,.2); }
+/* regex-threshold probe, not a style example */
+.probe-hex { box-shadow: 0 0 20px #000000; }
+.probe-low { box-shadow: 0 0 16px rgba(29, 26, 22, 0.12); }
+.probe-ds { filter: drop-shadow(0 0 10px rgba(0, 0, 0, 0.4)); }
+.probe-hsl { box-shadow: 0 0 20px hsl(0 0% 0% / .3); }
+.probe-tw { @apply shadow-lg/25 shadow-elevation-200; }
+/* regex-threshold probe, not a style example */
+.dots { background: repeating-radial-gradient(circle, var(--color-ink) 0 1px, transparent 1px 8px); }
+.hero img { text-shadow: 0 0 6px rgba(0, 0, 0, 0.6); }
+@media (hover: hover) and (pointer: fine) { .card:hover img { transform: scale(1.02); } }

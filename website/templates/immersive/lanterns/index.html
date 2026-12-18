@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ember House</title>
+<meta name="claude:search" content="A dark tea house website template with a field of glowing amber lanterns reflected on a black floor. Touching one lantern spreads light to its neighbours in a slow ripple. Includes a tea menu, listening evenings, a reservation form and visit details.">
+<meta name="theme-color" content="#050302">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Nunito+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+html{overflow-x:clip}
+:root{--bg:#050302;--ink:#f3e6d6;--mute:rgba(243,230,214,.72);--amber:#ffb347;--deep:#ff7a1a;--line:rgba(255,179,71,.22)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 1.0625rem/1.65 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+#scene{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;animation:rise 1.7s cubic-bezier(.4,0,.2,1) both}
+@keyframes rise{from{opacity:0}to{opacity:1}}
+main,footer,nav{position:relative;z-index:1}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--amber);outline-offset:3px;border-radius:4px}
+h1,h2,h3{font-family:Jost,system-ui,sans-serif;font-weight:300;margin:0;line-height:1.12;letter-spacing:.005em}
+nav{position:absolute;top:0;left:0;right:0;background:linear-gradient(rgba(5,3,2,.85),transparent);text-shadow:0 1px 12px rgba(3,2,2,.9);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.25rem 1.25rem;padding:.75rem clamp(1rem,4vw,2.5rem)}
+.mark{font:500 1.2rem Jost,sans-serif;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;gap:.55rem}
+.mark i{width:9px;height:14px;border-radius:3px;background:linear-gradient(#ffe0a0,var(--deep));box-shadow:0 0 14px 3px rgba(255,150,40,.6)}
+.links{display:flex;flex-wrap:wrap;align-items:center;gap:0 .25rem;order:3;width:100%}
+.links a{display:inline-flex;align-items:center;min-height:44px;padding:0 .7rem;text-decoration:none;color:var(--mute);font-size:.95rem}
+.links a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 1.4rem;border-radius:999px;border:1px solid var(--amber);background:rgba(255,179,71,.1);color:var(--ink);font:400 1rem "Nunito Sans",sans-serif;text-decoration:none;cursor:pointer;transition:background .3s,box-shadow .3s}
+.btn:hover{background:rgba(255,179,71,.22);box-shadow:0 0 28px rgba(255,150,40,.35)}
+.btn.solid{background:var(--amber);color:#1a0d02;font-weight:600}
+.btn.solid:hover{background:#ffc470}
+@media(min-width:760px){nav{position:fixed;flex-wrap:nowrap}.links{order:0;width:auto;gap:.5rem}.links a{padding:0 .9rem}}
+.hero{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;padding:clamp(7.5rem,22vh,12rem) 1.25rem 0}
+.hero h1{font-size:clamp(2.3rem,7vw,4.6rem);max-width:15ch;text-shadow:0 2px 24px rgba(3,2,1,.95),0 0 40px rgba(255,150,40,.25)}
+.hero p{margin:1.1rem 0 1.8rem;color:var(--mute);max-width:34ch;font-size:1.1rem;text-shadow:0 1px 14px rgba(3,2,1,1),0 0 4px rgba(3,2,1,.9)}
+.hero small{margin-top:auto;padding:0 0 1.6rem;color:rgba(243,230,214,.5);font-size:.9rem}
+.wrap{max-width:60rem;margin:0 auto;padding:0 clamp(1rem,4vw,2rem)}
+section.block{padding:clamp(2.5rem,7vw,5rem) 0}
+.panel{position:relative}
+.panel::before{content:"";position:absolute;inset:-22% -14%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse closest-side,rgba(5,3,2,.55),transparent)}
+main section.block{text-shadow:0 1px 3px rgba(5,3,2,.85),0 2px 22px rgba(5,3,2,.95)}
+h2{font-size:clamp(1.9rem,5vw,3rem);margin-bottom:1rem;color:var(--ink)}
+h2 span{color:var(--amber)}
+.lead{color:var(--mute);max-width:44ch;margin:0 0 .9rem}
+.menu{list-style:none;margin:1.6rem 0 0;padding:0;display:grid;gap:0 3rem}
+.menu li{position:relative;display:flex;justify-content:space-between;gap:1rem;padding:1rem 0}
+.menu li::after,.nights li::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,rgba(243,230,214,.22) 15%,rgba(243,230,214,.22) 85%,transparent)}
+.menu b{font:400 1.1rem Jost,sans-serif;display:block}
+.menu em{font-style:normal;color:var(--mute);font-size:.95rem}
+.menu .p{color:var(--amber);font:400 1.1rem Jost,sans-serif;white-space:nowrap}
+@media(min-width:760px){.menu{grid-template-columns:1fr 1fr}}
+.nights{list-style:none;margin:1.6rem 0 0;padding:0}
+.nights li{position:relative;display:grid;grid-template-columns:5.5rem 1fr;gap:1rem;padding:1.1rem 0}
+.nights time{font:400 1rem Jost,sans-serif;color:var(--amber)}
+.nights b{font:400 1.2rem Jost,sans-serif;display:block}
+.nights span{color:var(--mute);font-size:.97rem}
+form{display:grid;gap:1rem;margin-top:1.6rem;grid-template-columns:1fr}
+@media(min-width:700px){form{grid-template-columns:repeat(3,1fr)}.full{grid-column:1/-1}}
+label{display:grid;gap:.4rem;font-size:.95rem;color:var(--mute)}
+input,select{min-height:48px;width:100%;padding:0 .1rem;border-radius:0;border:0;border-bottom:1px solid rgba(243,230,214,.5);background:transparent;color:var(--ink);font:400 1rem "Nunito Sans",sans-serif;color-scheme:dark}
+input:focus-visible,select:focus-visible{outline:none;border-bottom-color:var(--amber);box-shadow:0 1px 0 0 var(--amber)}
+select option{background:#0c0603;color:var(--ink)}
+#note{min-height:1.6em;margin:0;color:var(--amber)}
+.visit{display:grid;gap:1.4rem;margin-top:1.4rem}
+@media(min-width:700px){.visit{grid-template-columns:1fr 1fr}}
+.visit h3{font-size:1.25rem;margin-bottom:.4rem;color:var(--amber)}
+.visit p{margin:0;color:var(--mute)}
+footer{padding:2rem 1rem 3rem;text-align:center;color:rgba(243,230,214,.62);font-size:.9rem;text-shadow:0 1px 3px rgba(5,3,2,.85),0 2px 22px rgba(5,3,2,.95)}
+footer p{margin:.2rem 0}
+/* sensory layer: sound toggle, skip link */
+.navr{display:flex;align-items:center;gap:.5rem}
+.snd{display:inline-flex;align-items:center;gap:.45rem;min-height:44px;padding:0 .4rem;border:0;background:none;color:var(--ink);font:400 .85rem "Nunito Sans",sans-serif;cursor:pointer;text-shadow:inherit;white-space:nowrap}
+.snd i{width:8px;height:8px;border-radius:50%;background:rgba(243,230,214,.45);transition:background .4s,box-shadow .4s}
+.snd[aria-pressed=true] i{background:var(--amber);box-shadow:0 0 12px 2px rgba(255,179,71,.7)}
+.snd[aria-pressed=false] i{animation:sndcall 2.6s ease-in-out infinite}
+.snd:hover span,.snd:focus-visible span{text-decoration:underline;text-underline-offset:4px}
+@keyframes sndcall{0%,100%{box-shadow:0 0 0 0 rgba(255,179,71,.55)}60%{box-shadow:0 0 0 7px rgba(255,179,71,0)}}
+.navr .btn{padding:0 1rem}
+@media(min-width:480px){.snd{font-size:.95rem;padding:0 .6rem}.navr .btn{padding:0 1.4rem}}
+.skip{position:fixed;left:8px;top:-64px;z-index:30;background:var(--amber);color:#1a0d02;padding:10px 16px;border-radius:8px;font-weight:600;text-decoration:none}
+.skip:focus{top:8px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}.snd i{animation:none!important}#scene{animation-duration:.5s}}
+</style>
+</head>
+<body>
+<a class="skip" href="#room">Skip to content</a>
+<canvas id="scene" aria-hidden="true"></canvas>
+
+<nav aria-label="Main">
+  <a class="mark" href="#top"><i></i>Ember House</a>
+  <div class="links">
+    <a href="#room">The room</a><a href="#tea">Tea</a><a href="#evenings">Evenings</a><a href="#visit">Visit</a>
+  </div>
+  <div class="navr">
+    <button class="snd" id="snd" type="button" aria-pressed="false" aria-label="Sound"><i aria-hidden="true"></i><span aria-hidden="true">Turn sound on</span></button>
+    <a class="btn" href="#reserve">Reserve</a>
+  </div>
+</nav>
+
+<main id="top">
+  <header class="hero">
+    <h1>Tea, low light, and one long quiet evening.</h1>
+    <p>Touch a lantern and watch the glow pass from cup to cup.</p>
+    <a class="btn solid" href="#reserve">Reserve a seat</a>
+    <small>Move through the dark. Scroll to drift forward.</small>
+  </header>
+
+  <section class="block" id="room"><div class="wrap"><div class="panel">
+    <h2>The room</h2>
+    <p class="lead">Ember House is a single dark room with a mirrored floor and a few dozen small lanterns set out across it. There are no screens and no overhead lights.</p>
+    <p class="lead">Guests sit low, drink slowly, and listen. When someone lifts a lantern, the ones nearby answer a moment later. The room is quiet enough to hear it happen.</p>
+  </div></div></section>
+
+  <section class="block" id="tea"><div class="wrap"><div class="panel">
+    <h2>Tea menu</h2>
+    <p class="lead">Brewed at the table in small pots. Refills of hot water are always free.</p>
+    <ul class="menu">
+      <li><div><b>Roasted barley</b><em>Toasted, nutty, caffeine free</em></div><span class="p">$9</span></li>
+      <li><div><b>Smoked oolong</b><em>Pine smoke, dried plum</em></div><span class="p">$12</span></li>
+      <li><div><b>Aged white peony</b><em>Honey, hay, soft finish</em></div><span class="p">$14</span></li>
+      <li><div><b>Jasmine pearls</b><em>Hand rolled, floral and clean</em></div><span class="p">$11</span></li>
+      <li><div><b>Hojicha latte</b><em>Roasted green tea, warm milk</em></div><span class="p">$10</span></li>
+      <li><div><b>Spiced plum infusion</b><em>Cinnamon, clove, sour plum</em></div><span class="p">$9</span></li>
+      <li><div><b>Cardamom milk tea</b><em>Strong black tea, slow simmer</em></div><span class="p">$10</span></li>
+      <li><div><b>Sesame mochi</b><em>Two pieces, served warm</em></div><span class="p">$7</span></li>
+    </ul>
+  </div></div></section>
+
+  <section class="block" id="evenings"><div class="wrap"><div class="panel">
+    <h2>Evenings</h2>
+    <p class="lead">Doors at seven. Each listening session runs about an hour, with no talking during.</p>
+    <ul class="nights">
+      <li><time datetime="2027-01-08">Thu 8 Jan</time><div><b>Slow strings</b><span>Solo cello with a shruti box drone.</span></div></li>
+      <li><time datetime="2027-01-09">Fri 9 Jan</time><div><b>One album, start to finish</b><span>A full record on vinyl, played in the dark.</span></div></li>
+      <li><time datetime="2027-01-10">Sat 10 Jan</time><div><b>Field recordings</b><span>Rain, rooftops and a night train, layered live.</span></div></li>
+      <li><time datetime="2027-01-15">Thu 15 Jan</time><div><b>Piano for one hour</b><span>Unamplified, in the middle of the room.</span></div></li>
+      <li><time datetime="2027-01-16">Fri 16 Jan</time><div><b>Open listening</b><span>Bring a record you love and tell us nothing about it.</span></div></li>
+    </ul>
+  </div></div></section>
+
+  <section class="block" id="reserve"><div class="wrap"><div class="panel">
+    <h2>Reserve</h2>
+    <p class="lead">Choose a night and we will hold a low table for you.</p>
+    <form id="rf" novalidate>
+      <label>Date<input type="date" id="rd" required></label>
+      <label>Time<select id="rt" required>
+        <option value="">Choose</option><option>17:30</option><option>18:30</option><option>19:30</option><option>20:30</option><option>21:30</option>
+      </select></label>
+      <label>Guests<select id="rg" required>
+        <option value="1">1 guest</option><option value="2" selected>2 guests</option><option value="3">3 guests</option><option value="4">4 guests</option><option value="5">5 guests</option><option value="6">6 guests</option>
+      </select></label>
+      <div class="full"><button class="btn solid" type="submit">Hold my table</button></div>
+      <p class="full" id="note" role="status" aria-live="polite"></p>
+    </form>
+  </div></div></section>
+
+  <section class="block" id="visit"><div class="wrap"><div class="panel">
+    <h2>Visit</h2>
+    <div class="visit">
+      <div><h3>Where</h3><p>14 Lantern Row, Old Quarter<br>Sample City<br>Ground floor, down three steps</p></div>
+      <div><h3>Hours</h3><p>Tuesday to Thursday, 5pm to 11pm<br>Friday and Saturday, 5pm to midnight<br>Sunday, 4pm to 9pm<br>Closed Monday</p></div>
+    </div>
+  </div></div></section>
+</main>
+
+<footer>
+  <p>Ember House. Tea and listening in the dark.</p>
+  <p>Sample content</p>
+</footer>
+
+<script>
+{
+const cv = document.getElementById('scene'), cx = cv.getContext('2d');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const N = 96, NEAR = 2.2, SPAN = 38, CAMH = 1.25, LH = 0.6;
+const SPEED = 2.6, MAXR = 20, NR = 12;
+let W = 0, H = 0, dpr = 1, horizon = 0, F = 1;
+let floorG, hazeG;
+
+/* sprites, built once */
+function mk(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+const glow = mk(128, 128);
+{ const g = glow.getContext('2d'), r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  r.addColorStop(0, 'rgba(255,214,150,1)'); r.addColorStop(.14, 'rgba(255,160,60,.6)');
+  r.addColorStop(.4, 'rgba(255,122,26,.18)'); r.addColorStop(1, 'rgba(255,122,26,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 128, 128); }
+const body = mk(128, 192);
+{ const g = body.getContext('2d'); g.scale(2, 2);
+  g.fillStyle = '#b8480c'; g.beginPath(); g.ellipse(32, 84, 18, 6, 0, 0, 7); g.fill();
+  const l = g.createLinearGradient(14, 0, 50, 0);
+  l.addColorStop(0, '#b8480c'); l.addColorStop(.25, '#ff8f26'); l.addColorStop(.5, '#ffd896'); l.addColorStop(.75, '#ff8f26'); l.addColorStop(1, '#b8480c');
+  g.fillStyle = l; g.fillRect(14, 16, 36, 68);
+  g.fillStyle = '#ffe8bd'; g.beginPath(); g.ellipse(32, 16, 18, 6, 0, 0, 7); g.fill(); }
+const refl = mk(128, 192);
+{ const g = refl.getContext('2d');
+  g.filter = 'blur(2px)'; g.setTransform(2, 0, 0, -2, 0, 192);
+  g.drawImage(body, 0, 0, 64, 96);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.filter = 'none';
+  g.globalCompositeOperation = 'destination-in';
+  const f = g.createLinearGradient(0, 24, 0, 192);
+  f.addColorStop(0, 'rgba(0,0,0,.75)'); f.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = f; g.fillRect(0, 0, 128, 192); }
+
+/* lantern field, sorted by z so wrap-around draw order needs no sort */
+const lx = new Float32Array(N), lz = new Float32Array(N), ph = new Float32Array(N), sp = new Float32Array(N), sz = new Float32Array(N);
+const sx = new Float32Array(N), sy = new Float32Array(N), sr = new Float32Array(N), lastTrig = new Float32Array(N);
+{ const a = [];
+  for (let i = 0; i < N; i++) a.push({ x: (Math.random() * 2 - 1) * 15, z: Math.random() * SPAN, p: Math.random() * 6.28, s: .6 + Math.random() * 1.1, k: .8 + Math.random() * .45 });
+  a.sort((p, q) => p.z - q.z);
+  a.forEach((o, i) => { lx[i] = o.x; lz[i] = o.z; ph[i] = o.p; sp[i] = o.s; sz[i] = o.k; lastTrig[i] = -9; sx[i] = -1e4; }); }
+
+/* ripples: ring buffer */
+const rx = new Float32Array(NR), rz = new Float32Array(NR), rt = new Float32Array(NR).fill(-1e6), ra = new Float32Array(NR);
+let rn = 0;
+function ripple(i, amp, t) { rx[rn] = lx[i]; rz[rn] = lz[i]; rt[rn] = t; ra[rn] = amp; rn = (rn + 1) % NR; lastTrig[i] = t; }
+
+let t = 0, cz = 0, czT = 0, camx = 0, camxT = 0, dim = 0, dimT = 0, nextIdle = 1.5, raf = 0, last = 0, pend = false;
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+
+/* ---- sensory layer: generated sound, haptics, tilt, dwell, idle ---- */
+let entered = false;
+const sbtn = document.getElementById('snd');
+const canVib = 'vibrate' in navigator;
+const buzz = ms => { if (entered && canVib) { try { navigator.vibrate(ms); } catch (e) {} } };
+const tilt = { on: false, x: 0 }, dw = { a: 0, x: -1e4, y: -1e4, r: 150, hit: false };
+const litT = new Float32Array(N).fill(-9);
+let lastMove = performance.now(), lastInput = lastMove, ptrOn = false, psp = 0, glide = 0, dwLast = 0, dv = null;
+const rnd = Math.random;
+
+const A = { ctx: null, on: false, bus: null, master: null, voices: [], soft: 1, windG: null, padG: null, padLP: null, padPan: null, simG: null };
+const PENT = [0, 2, 4, 7, 9]; // one calm major pentatonic, root D3
+const noteF = k => 146.83 * Math.pow(2, (PENT[((k % 5) + 5) % 5] + 12 * Math.floor(k / 5)) / 12);
+
+const voice = (f, o) => {
+  const c = A.ctx;
+  if (!c || !A.on || c.state !== 'running') return;
+  const t0 = c.currentTime + (o.at || 0), dur = o.dur || 1, atk = o.atk || .005;
+  const g = c.createGain(), lp = c.createBiquadFilter(), pn = c.createStereoPanner();
+  lp.type = 'lowpass'; lp.frequency.value = o.lp || 8000;
+  g.gain.setValueAtTime(.0001, t0);
+  g.gain.linearRampToValueAtTime(o.vol, t0 + atk);
+  g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+  pn.pan.value = clamp(o.pan || 0, -1, 1);
+  const oscs = (o.part || [[1, 1]]).map(p => {
+    const os = c.createOscillator(), pg = c.createGain();
+    os.type = o.type || 'sine'; os.frequency.value = f * p[0];
+    pg.gain.value = p[1]; os.connect(pg); pg.connect(lp); os.start(t0); os.stop(t0 + dur + .05);
+    return os;
+  });
+  lp.connect(g); g.connect(pn); pn.connect(A.bus);
+  const v = { g, oscs };
+  A.voices.push(v);
+  oscs[0].onended = () => { const i = A.voices.indexOf(v); if (i >= 0) A.voices.splice(i, 1); };
+  while (A.voices.length > 12) { // steal the oldest
+    const old = A.voices.shift(), n = c.currentTime;
+    old.g.gain.cancelScheduledValues(n); old.g.gain.setTargetAtTime(0, n, .03);
+    old.oscs.forEach(os => { try { os.stop(n + .15); } catch (e) {} });
+  }
+};
+
+const startAmbient = c => {
+  const nb = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = nb.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = rnd() * 2 - 1;
+  const noise = (type, f, q, gain) => { // looping noise -> filter -> gain -> bus
+    const s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = nb; s.loop = true; fl.type = type; fl.frequency.value = f; fl.Q.value = q; g.gain.value = 0;
+    s.connect(fl); fl.connect(g); g.connect(A.bus); s.start(0, rnd() * 1.5);
+    g.gain.setTargetAtTime(gain, c.currentTime, 2);
+    return { g, fl };
+  };
+  noise('lowpass', 170, .5, .6); // room tone
+  const wind = noise('bandpass', 520, .6, .3); A.windG = wind.g; // faint wind, breathes with a slow LFO
+  const wl = c.createOscillator(), wg = c.createGain(); wl.frequency.value = .09; wg.gain.value = .12; wl.connect(wg); wg.connect(wind.g.gain); wl.start();
+  const wf = c.createGain(); wf.gain.value = 160; wl.connect(wf); wf.connect(wind.fl.frequency);
+  A.simG = noise('bandpass', 2600, .7, .05).g; // kettle-like simmer
+  const simmer = () => { setTimeout(simmer, 140 + rnd() * 380); if (A.on && A.simG) A.simG.gain.setTargetAtTime(.025 + rnd() * .06, c.currentTime, .08); };
+  simmer();
+  // slow deep pad for the camera glide: closed until you move forward
+  const lp = c.createBiquadFilter(), g = c.createGain(), pn = c.createStereoPanner();
+  lp.type = 'lowpass'; lp.frequency.value = 220; lp.Q.value = .5; g.gain.value = 0;
+  lp.connect(g); g.connect(pn); pn.connect(A.bus);
+  [['triangle', 73.42, .5], ['sine', 110, .4], ['triangle', 73.9, .3], ['sine', 146.83, .3], ['sine', 164.8, .12]].forEach(p => {
+    const o = c.createOscillator(), og = c.createGain(); o.type = p[0]; o.frequency.value = p[1]; og.gain.value = p[2]; o.connect(og); og.connect(lp); o.start();
+  });
+  A.padG = g; A.padLP = lp; A.padPan = pn;
+};
+
+const initAudio = () => {
+  if (A.ctx) return A.ctx;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return null;
+  const c = A.ctx = new AC();
+  A.master = c.createGain(); A.master.gain.value = 0;
+  A.bus = c.createGain();
+  const comp = c.createDynamicsCompressor(), dry = c.createGain(), wet = c.createGain(), conv = c.createConvolver();
+  dry.gain.value = .7; wet.gain.value = .6;
+  const L = (c.sampleRate * 3.4) | 0, buf = c.createBuffer(2, L, c.sampleRate);
+  for (let ch = 0; ch < 2; ch++) { const dd = buf.getChannelData(ch); for (let i = 0; i < L; i++) dd[i] = (rnd() * 2 - 1) * Math.pow(1 - i / L, 2.8); }
+  conv.buffer = buf;
+  A.bus.connect(dry); dry.connect(comp); A.bus.connect(conv); conv.connect(wet); wet.connect(comp);
+  comp.connect(A.master); A.master.connect(c.destination);
+  startAmbient(c);
+  return c;
+};
+
+const setSound = on => {
+  if (on && !initAudio()) on = false;
+  A.on = on;
+  sbtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  sbtn.lastChild.textContent = on ? 'Sound on' : 'Turn sound on';
+  if (!A.ctx) return;
+  const c = A.ctx, n = c.currentTime;
+  A.master.gain.cancelScheduledValues(n);
+  if (on) { c.resume(); A.master.gain.setTargetAtTime(.28, n, .15); }
+  else { A.master.gain.setTargetAtTime(0, n, .15); clearTimeout(A.sus); A.sus = setTimeout(() => { if (!A.on) c.suspend(); }, 700); }
+};
+sbtn.addEventListener('click', () => setSound(!A.on));
+document.addEventListener('visibilitychange', () => {
+  if (!A.ctx) return;
+  if (document.hidden) A.ctx.suspend(); else if (A.on) A.ctx.resume();
+});
+
+// lanterns that light up as a ripple passes sing one soft bowl note each; a queue keeps it a cascade, not a wall
+const pq = [];
+let nextPing = 0;
+const ping = (i, d, bx, I) => { if (A.on && pq.length < 10) pq.push([i, d, bx, I, performance.now()]); };
+const playPing = p => {
+  const i = p[0], depth = clamp((p[1] - NEAR) / SPAN, 0, 1), k = 3 + Math.round((lx[i] + 15) / 30 * 9);
+  voice(noteF(k) * (1 + (rnd() - .5) * .004), {
+    vol: .1 * clamp(.4 + p[3] * .4, 0, 1) * (1 - .75 * depth) * A.soft, pan: p[2] / W * 2 - 1,
+    lp: 5200 * (1 - .82 * depth) + 500, dur: 3.2, atk: .012, part: [[1, 1], [2.76, .3], [5.4, .1]]
+  });
+};
+// dwell: a held drone from the lantern under the pointer
+const dwellSnd = a => {
+  const c = A.ctx;
+  if (!c) return;
+  if (a > .08 && A.on && !dv) {
+    const j = nearest(dw.x, dw.y, 99999), k = j >= 0 ? Math.round((lx[j] + 15) / 30 * 4) : 0;
+    const g = c.createGain(), pn = c.createStereoPanner(), lp = c.createBiquadFilter();
+    g.gain.value = 0; lp.type = 'lowpass'; lp.frequency.value = 900; pn.pan.value = clamp(dw.x / W * 2 - 1, -1, 1);
+    const os = [[0, 'sine', 1], [7, 'sine', .5], [12, 'triangle', .2]].map(p => { const o = c.createOscillator(), og = c.createGain(); o.type = p[1]; o.frequency.value = noteF(k) * Math.pow(2, p[0] / 12); og.gain.value = p[2]; o.connect(og); og.connect(lp); o.start(); return o; });
+    lp.connect(g); g.connect(pn); pn.connect(A.bus); dv = { g, os };
+  }
+  if (!dv) return;
+  if (a < .02 || !A.on) {
+    const v = dv; dv = null; dwLast = 0;
+    v.g.gain.setTargetAtTime(0, c.currentTime, .4);
+    setTimeout(() => v.os.forEach(o => { try { o.stop(); } catch (e) {} }), 1800);
+    return;
+  }
+  if (Math.abs(a - dwLast) < .02) return;
+  dwLast = a;
+  dv.g.gain.setTargetAtTime(a * .06, c.currentTime, .4);
+};
+
+const onTilt = e => { if (e.gamma == null) return; tilt.on = true; tilt.x = clamp(e.gamma / 35, -1, 1); };
+// straight in, sound off until the nav toggle
+const enter = () => {
+  entered = true;
+  const D = window.DeviceOrientationEvent;
+  // iOS only grants tilt from a gesture, so ask on the first touch
+  if (D && typeof D.requestPermission === 'function') addEventListener('pointerdown', () => { D.requestPermission().then(r => { if (r === 'granted') addEventListener('deviceorientation', onTilt, { passive: true }); }).catch(() => {}); }, { once: true });
+  else if (D) addEventListener('deviceorientation', onTilt, { passive: true });
+  if (!reduce) ripple(N >> 1, 1, t); // the first lantern lights as the world fades up
+};
+
+// per-frame (dt in seconds): dwell, tilt/idle camera drift, sound state, ping queue
+const sense = dt => {
+  const now = performance.now();
+  const still = ptrOn && now - lastMove > 1000;
+  dw.a += ((still && entered ? 1 : 0) - dw.a) * Math.min(1, dt / (still ? 1.4 : .6));
+  if (dw.a < .002) dw.a = 0;
+  dw.r = Math.max(110, H * .22);
+  if (dw.a > .5 && !dw.hit) { dw.hit = true; buzz(10); } else if (dw.a < .2) dw.hit = false;
+  dwellSnd(dw.a);
+  if (tilt.on) camxT = tilt.x * .8;
+  else if (entered && now - lastInput > 5000) camxT = .45 * Math.sin(t * .13); // idle: the room drifts on its own
+  A.soft = now - lastInput > 4000 ? .55 : 1;
+  psp *= .95;
+  glide += (clamp((czT - cz) * 2.2, 0, 1) - glide) * Math.min(1, dt * 2);
+  if (A.on && A.padG) {
+    const n = A.ctx.currentTime;
+    A.padG.gain.setTargetAtTime(.015 + .075 * glide, n, .5);
+    A.padLP.frequency.setTargetAtTime(220 + 1900 * glide, n, .5);
+    A.padPan.pan.setTargetAtTime(clamp(camx / .8, -1, 1) * .5, n, .3);
+    A.windG.gain.setTargetAtTime(.3 + psp * .25, n, .4);
+  }
+  if (!A.on) pq.length = 0;
+  else if (pq.length && now >= nextPing) {
+    const p = pq.shift();
+    nextPing = now + 55 + rnd() * 40;
+    if (now - p[4] < 700) playPing(p);
+  }
+};
+const noteInput = e => { lastInput = lastMove = performance.now(); if (e) { dw.x = e.clientX; dw.y = e.clientY; } };
+addEventListener('pointermove', e => { noteInput(e); ptrOn = true; psp = Math.min(psp + Math.hypot(e.movementX || 0, e.movementY || 0) * .01, 3); }, { passive: true });
+addEventListener('pointerdown', e => {
+  noteInput(e); ptrOn = true;
+  if (!e.target.closest('a,button,input,select,label,nav')) buzz(12);
+}, { passive: true });
+addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') ptrOn = false; }, { passive: true });
+addEventListener('pointercancel', () => { ptrOn = false; }, { passive: true });
+document.documentElement.addEventListener('mouseleave', () => { ptrOn = false; });
+addEventListener('scroll', () => { lastInput = performance.now(); }, { passive: true });
+
+function resize() {
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  horizon = H * .64; F = H * .5;
+  floorG = cx.createLinearGradient(0, horizon, 0, H);
+  floorG.addColorStop(0, '#030201'); floorG.addColorStop(.25, '#0b0603'); floorG.addColorStop(1, '#050302');
+  hazeG = cx.createRadialGradient(W / 2, horizon, 0, W / 2, horizon, W * .6);
+  hazeG.addColorStop(0, 'rgba(255,130,40,.28)'); hazeG.addColorStop(1, 'rgba(255,130,40,0)');
+  if (reduce) draw();
+}
+
+function scrollTargets() {
+  czT = scrollY * .014;
+  dimT = clamp(scrollY / (H * .75), 0, 1);
+}
+
+function draw() {
+  cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  cx.globalCompositeOperation = 'source-over'; cx.globalAlpha = 1;
+  cx.fillStyle = '#030201'; cx.fillRect(0, 0, W, H);
+  cx.fillStyle = floorG; cx.fillRect(0, horizon, W, H - horizon);
+  cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = .55 - dim * .3;
+  cx.fillStyle = hazeG; cx.fillRect(0, horizon - W * .6, W, W * 1.2);
+  const czm = ((cz % SPAN) + SPAN) % SPAN;
+  let k = 0; while (k < N && lz[k] < czm) k++;
+  const baseI = .66 - dim * .4, rampl = 1 - dim * .35;
+  for (let n = 0; n < N; n++) {
+    const i = n < k ? k - 1 - n : N - 1 - (n - k);
+    let d = lz[i] - czm; if (d < 0) d += SPAN; d += NEAR;
+    const s = F / d, bx = W / 2 + (lx[i] - camx) * s, by = horizon + CAMH * s;
+    const hp = LH * s * sz[i];
+    sx[i] = -1e4;
+    if (bx < -hp * 4 || bx > W + hp * 4 || by - hp * 4 > H) continue;
+    const fade = Math.min(1, (d - NEAR) / 1.4) * Math.min(1, (NEAR + SPAN - d) / 9);
+    if (fade <= .01) continue;
+    let I = baseI * (1 + .09 * Math.sin(t * sp[i] + ph[i]) + .05 * Math.sin(t * sp[i] * 2.7 + ph[i] * 3));
+    for (let r = 0; r < NR; r++) {
+      const dt = t - rt[r];
+      if (dt < 0) continue;
+      const dist = Math.hypot(lx[i] - rx[r], lz[i] - rz[r]);
+      if (dist > MAXR) continue;
+      const q = dt - dist / SPEED;
+      if (q > 0) {
+        I += ra[r] * rampl * (1 - Math.exp(-q * 4)) * Math.exp(-q * .85) * Math.exp(-dist * .07);
+        if (q < .12 && t - litT[i] > 1.5) { litT[i] = t; ping(i, d, bx, I); } // the ripple just lit this lantern
+      }
+    }
+    if (dw.a > .01) { // dwell: lanterns near the still pointer brighten and pulse slowly
+      const ddx = bx - dw.x, ddy = by - hp * .5 - dw.y, q2 = (ddx * ddx + ddy * ddy) / (dw.r * dw.r);
+      if (q2 < 5) I += dw.a * .85 * Math.exp(-q2 * 1.1) * (.6 + .4 * Math.sin(t * 1.6 + ph[i]));
+    }
+    if (I > 1.5) I = 1.5;
+    sx[i] = bx; sy[i] = by - hp * .5; sr[i] = Math.max(hp * .9, 22);
+    const kk = hp / 68, gy = by - hp * .55;
+    cx.globalCompositeOperation = 'source-over';
+    cx.globalAlpha = fade * clamp(.2 + I * .45, 0, 1) * .55;
+    cx.drawImage(refl, bx - 32 * kk, by - 12 * kk, 64 * kk, 96 * kk);
+    cx.globalCompositeOperation = 'lighter';
+    cx.globalAlpha = fade * clamp(I * .22, 0, .5);
+    cx.drawImage(glow, bx - hp * .9, by + hp * .15, hp * 1.8, hp * 2.4);
+    cx.globalAlpha = fade * clamp(.35 + I * .65, 0, 1);
+    cx.globalCompositeOperation = 'source-over';
+    cx.drawImage(body, bx - 32 * kk, by - 84 * kk, 64 * kk, 96 * kk);
+    cx.globalCompositeOperation = 'lighter';
+    cx.globalAlpha = fade * clamp(I * .6, 0, 1);
+    const gs = hp * (2.6 + I * 2.4);
+    cx.drawImage(glow, bx - gs / 2, gy - gs / 2, gs, gs);
+  }
+  cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over';
+}
+
+function frame(ts) {
+  raf = requestAnimationFrame(frame);
+  const dt = last ? Math.min((ts - last) / 1000, .1) : .016; last = ts; t += dt;
+  const e = Math.min(1, dt * 3);
+  sense(dt);
+  cz += (czT - cz) * e; camx += (camxT - camx) * e; dim += (dimT - dim) * e;
+  if (t > nextIdle) { ripple((Math.random() * N) | 0, .9, t); nextIdle = t + 2.2 + Math.random() * 3; }
+  draw();
+}
+function start() { if (!raf && !reduce) { last = 0; raf = requestAnimationFrame(frame); } }
+function stop() { cancelAnimationFrame(raf); raf = 0; }
+
+function nearest(px, py, maxd) {
+  let b = -1, bd = maxd * maxd;
+  for (let i = 0; i < N; i++) {
+    if (sx[i] < -1000) continue;
+    const dx = sx[i] - px, dy = sy[i] - py, dd = dx * dx + dy * dy;
+    const lim = maxd > 1e3 ? Infinity : Math.min(bd, sr[i] * sr[i] * 2.2);
+    if (dd < lim && dd <= bd) { bd = dd; b = i; }
+  }
+  return b;
+}
+
+window.addEventListener('pointermove', e => {
+  camxT = (e.clientX / W - .5) * 1.6;
+  if (reduce) return;
+  const i = nearest(e.clientX, e.clientY, 80);
+  if (i >= 0 && t - lastTrig[i] > 1.6) ripple(i, 1, t);
+}, { passive: true });
+window.addEventListener('pointerdown', e => {
+  if (reduce || e.target.closest('a,button,input,select,label,nav')) return;
+  const i = nearest(e.clientX, e.clientY, 99999);
+  if (i >= 0) ripple(i, 1.3, t);
+}, { passive: true });
+addEventListener('scroll', () => {
+  scrollTargets();
+  if (reduce && !pend) { pend = true; requestAnimationFrame(() => { pend = false; cz = czT; dim = dimT; draw(); }); }
+}, { passive: true });
+addEventListener('resize', () => { resize(); scrollTargets(); });
+document.addEventListener('visibilitychange', () => { document.hidden ? stop() : start(); });
+
+resize(); scrollTargets(); cz = czT; dim = dimT;
+if (reduce) { t = 0; ripple(Math.min(N - 1, N >> 1), 1, -4); draw(); }
+else { ripple(N >> 1, .9, 0); start(); }
+enter();
+
+/* reservation form */
+const f = document.getElementById('rf'), note = document.getElementById('note'), rd = document.getElementById('rd');
+rd.min = new Date().toISOString().slice(0, 10);
+f.addEventListener('submit', e => {
+  e.preventDefault();
+  const tm = document.getElementById('rt').value, g = document.getElementById('rg').value;
+  if (!rd.value || !tm) { note.textContent = 'Please choose a date and a time.'; return; }
+  note.textContent = 'Held: ' + g + (g === '1' ? ' guest' : ' guests') + ' on ' + rd.value + ' at ' + tm + '. This is a sample form, nothing was sent.';
+  if (!reduce) ripple((Math.random() * N) | 0, 1.2, t);
+  buzz([10, 40, 10]);
+});
+}
+</script>
+</body>
+</html>

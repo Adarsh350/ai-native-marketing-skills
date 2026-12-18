@@ -1,0 +1,22 @@
+/* Lateral navigation: plain <Link>, no transition. */
+@keyframes vt-slide-out-left { to { opacity: 0; transform: translateX(-24px); } }
+@keyframes vt-slide-out-right { to { opacity: 0; transform: translateX(24px); } }
+@keyframes vt-slide-in-right { from { opacity: 0; transform: translateX(24px); } }
+@keyframes vt-slide-in-left { from { opacity: 0; transform: translateX(-24px); } }
+
+::view-transition-old(.vt-to-left) { animation: vt-slide-out-left 240ms var(--ease-out, cubic-bezier(.2, .7, .2, 1)) both; }
+::view-transition-old(.vt-to-right) { animation: vt-slide-out-right 240ms var(--ease-out, cubic-bezier(.2, .7, .2, 1)) both; }
+::view-transition-new(.vt-from-right) { animation: vt-slide-in-right 240ms var(--ease-out, cubic-bezier(.2, .7, .2, 1)) both; }
+::view-transition-new(.vt-from-left) { animation: vt-slide-in-left 240ms var(--ease-out, cubic-bezier(.2, .7, .2, 1)) both; }
+
+/* RTL: mirror the slide direction. The pseudos hang off :root, so the selector is :root:dir(rtl) (Chrome 120+; older engines get the LTR slide) */
+:root:dir(rtl)::view-transition-old(.vt-to-left) { animation-name: vt-slide-out-right; }
+:root:dir(rtl)::view-transition-old(.vt-to-right) { animation-name: vt-slide-out-left; }
+:root:dir(rtl)::view-transition-new(.vt-from-right) { animation-name: vt-slide-in-left; }
+:root:dir(rtl)::view-transition-new(.vt-from-left) { animation-name: vt-slide-in-right; }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) { animation: none !important; }
+}

@@ -1,0 +1,13 @@
+# Field updates (dated, grouped by mode)
+Additions that live outside vendored mode files so a vendor refresh cannot overwrite them. Source repo for all entries: https://github.com/sickn33/agentic-awesome-skills (plugins/agentic-awesome-skills/skills/<name>/SKILL.md), checked 2026-10-31.
+
+## audit (router flow, Step 2.F Security Scan)
+- 2026-10-31 MCP config selector rules (`mcp-dependency-drift-audit`). Before approving a `.mcp.json` or equivalent, read it as text only and never run its `command`/`args`. Classify each npm/npx selector: `pkg@1.2.3` = pinned direct (still review transitive deps and install hooks); bare `pkg` or `pkg@latest` = HIGH; `^`, `~`, `>=`, wildcard = MEDIUM; local path/script/binary = REVIEW. `-y`/`--yes` is context, not a finding. Recommend pinning to a version the team reviewed; never guess the version.
+- 2026-10-31 Dependency triage for installed skills that ship packages (`supply-chain-security`). Generate an SBOM (`cdxgen`, `syft <dir> -o spdx-json`), scan it (`osv-scanner scan -r .`, `trivy fs .`), then confirm a CVE is reachable (version, exposure, call path) before treating it as a blocker. Pin third-party CI actions to a commit SHA, not a tag.
+- 2026-10-31 Instruction-file lint (`lintlang-audit`). For a named agent instruction, tool definition or prompt file, a static pass for ambiguous choices, conflicts, schema gaps and missing bounds: `lintlang scan --format json -- "<file>"` (pinned `lintlang==0.8.0`, local only, no model call). Read `verdict` (PASS/REVIEW/FAIL/ERROR) and `input_error` before the exit code; report finding codes with locations. Do not install anything to run it without asking; scan only files Adarsh names.
+
+## skill-quality-gate
+- 2026-10-31 Authoring rules to check an edited skill against (`writing-great-skills`). Description: front-load the leading word, one trigger per distinct branch (synonyms for one branch are duplication), drop identity already in the body. Steps: each ends on a checkable completion criterion (exhaustive where it matters), so the agent cannot stop early. A skill that is only ever invoked by hand can be user-invoked (`disable-model-invocation: true`) to cost no context load. Many hand-invoked skills are tamed by one router skill.
+
+## find-skills
+- 2026-10-31 MCP/agent directory lookup (`global-chat-agent-discovery`), caution only. Its declared source repo (`pumanitro/global-chat`) returned HTTP 404 on 2026-10-14, so do not install `@global-chat/mcp-server` or configure a host from it until publisher, source and version are verified (`npm view <pkg> version repository dist.integrity` is inspection only). Directory listings are not endorsements; check publisher, auth and permissions per candidate.

@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Nightbloom festival</title>
+<meta name="claude:search" content="A festival website template whose hero is made of thousands of glowing colour petals that scatter from the cursor and regather into the title. Includes a programme list, live colour-patch zone cards, ticket tiers with a reservation dialog, and a petal layer that continues behind the page as you scroll.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#070509">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Fraunces:opsz,wght@9..144,600;9..144,800&display=swap" rel="stylesheet">
+<style>
+html{overflow-x:clip}
+:root{--bg:#070509;--ink:#f6f0f8;--mut:#bcb0c4;--acc:#ff3d9a;--line:rgba(255,255,255,.12);--card:rgba(14,10,19,.82);--serif:'Fraunces',Georgia,serif;--sans:'Figtree',system-ui,sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1.0625rem/1.6 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+img,canvas{display:block}
+a{color:inherit}
+h1,h2,h3{font-family:var(--serif);font-weight:800;line-height:1.1;margin:0}
+p{margin:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:3px solid #ffd23d;outline-offset:3px;border-radius:6px}
+.wrap{width:100%;max-width:1080px;margin:0 auto;padding:0 20px}
+main{position:relative;z-index:1}
+section{scroll-margin-top:96px}
+
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:0;transition:opacity 1s}
+#bg.on{opacity:.5}
+
+/* nav */
+.nav{position:fixed;top:0;left:0;right:0;z-index:20;background:linear-gradient(180deg,rgba(7,5,9,.95) 0%,rgba(7,5,9,.88) 74%,rgba(7,5,9,0) 100%);padding-bottom:28px;text-shadow:0 1px 12px rgba(7,5,9,.9)}
+.nav .wrap{display:grid;grid-template-columns:1fr auto;grid-template-areas:"mark cta" "links links";align-items:center;column-gap:12px}
+.mark{grid-area:mark;display:inline-flex;align-items:center;gap:10px;min-height:44px;font:800 1.35rem var(--serif);text-decoration:none}
+.mark i{width:11px;height:19px;border-radius:100% 0 100% 0;background:linear-gradient(160deg,#ffb23d,var(--acc));transform:rotate(30deg)}
+.links{grid-area:links;display:flex;gap:4px;margin:0 -10px;padding:0;list-style:none}
+.links a{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;text-decoration:none;color:var(--mut);font-weight:500}
+.links a:hover{color:var(--ink)}
+.btn{text-shadow:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;border:0;border-radius:999px;background:var(--acc);color:#16030d;font:600 1rem var(--sans);text-decoration:none;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(255,61,154,.45)}
+.nav .btn{grid-area:cta}
+.ghost{background:transparent;color:var(--ink);border:1px solid rgba(255,255,255,.35);text-shadow:none}
+.ghost:hover{box-shadow:none;border-color:var(--ink)}
+@media(min-width:760px){.nav .wrap{grid-template-columns:auto 1fr auto;grid-template-areas:"mark links cta"}.links{justify-content:center;margin:0}}
+
+/* hero */
+.hero{position:relative;height:100vh;height:100svh;min-height:560px;overflow:hidden}
+#hero{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+.hero-copy{position:absolute;left:0;right:0;bottom:0;padding:90px 0 36px;background:linear-gradient(to top,rgba(7,5,9,.92) 25%,rgba(7,5,9,0));pointer-events:none}
+.hero-copy>.wrap{display:flex;flex-direction:column;gap:16px;align-items:flex-start}
+.hero-copy p{max-width:34rem;font-size:1.15rem}
+.hero-copy .row{display:flex;flex-wrap:wrap;gap:12px;pointer-events:auto}
+.hint{color:var(--mut);font-size:.95rem}
+
+/* sections */
+.sec{padding:96px 0;text-shadow:0 1px 3px rgba(7,5,9,.85),0 2px 22px rgba(7,5,9,.95)}
+#about .wrap{position:relative}
+#about .wrap::before{content:"";position:absolute;inset:-8% -4%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse closest-side,rgba(7,5,9,.45),rgba(7,5,9,0))}
+@media(max-width:640px){.sec{padding:64px 0}}
+h2{font-size:clamp(2rem,5.5vw,3.2rem);margin-bottom:18px}
+.lead{font-size:1.2rem;max-width:40rem;color:#e6dcea}
+.facts{display:flex;flex-wrap:wrap;gap:12px 40px;margin:36px 0 0;padding:0;list-style:none}
+.facts li{font:600 1.5rem var(--serif)}
+.facts span{display:block;font:400 .98rem var(--sans);color:var(--mut)}
+
+.phead{position:relative;height:130px;margin-bottom:14px}
+#ph{width:100%;height:100%;touch-action:pan-y}
+@media(max-width:640px){.phead{height:96px}}
+.prog{position:relative;list-style:none;margin:0;padding:0}
+.prog::before{content:"";position:absolute;inset:-6% -6%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse closest-side,rgba(7,5,9,.5),rgba(7,5,9,0))}
+.prog li{position:relative;display:grid;grid-template-columns:9rem 1fr auto;gap:8px 20px;align-items:baseline;padding:20px 4px}
+.prog li::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.28) 18%,rgba(255,61,154,.3) 72%,rgba(255,255,255,0))}
+.prog li:last-child::after{display:none}
+.prog .d{font-weight:600;color:var(--acc)}
+.prog h3{font-size:1.3rem;margin-bottom:2px}
+.prog p{color:var(--mut);font-size:1rem}
+.prog time{font-weight:600;white-space:nowrap}
+@media(max-width:640px){.prog li{grid-template-columns:1fr auto;padding:18px 2px}.prog .d{grid-column:1}.prog time{grid-column:2;grid-row:1}.prog .t{grid-column:1/-1}}
+
+.grid{display:grid;gap:36px 32px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.zone{position:relative}
+.zone::before{content:"";position:absolute;inset:-10% -8%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse closest-side,rgba(7,5,9,.5),rgba(7,5,9,0))}
+.zone h3{font-size:1.35rem;margin:16px 0 6px}
+.zone p{margin:0;color:var(--mut);font-size:1rem}
+.patch{position:relative;height:150px;border-radius:12px;overflow:hidden;background:#09060c;isolation:isolate}
+.patch i{position:absolute;width:75%;aspect-ratio:1;border-radius:50%;filter:blur(20px);mix-blend-mode:screen;animation:drift 12s ease-in-out infinite alternate}
+.patch i:nth-child(1){background:var(--a);left:-15%;top:-35%}
+.patch i:nth-child(2){background:var(--b);right:-20%;top:5%;animation-duration:15s;animation-delay:-4s}
+.patch i:nth-child(3){background:var(--c);left:20%;bottom:-50%;animation-duration:10s;animation-delay:-7s}
+@keyframes drift{to{transform:translate(35%,22%) scale(1.3) rotate(40deg)}}
+
+.tier{position:relative;display:flex;flex-direction:column;padding:4px 0}
+.tier::before{content:"";position:absolute;inset:-8% -10%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse closest-side,rgba(7,5,9,.55),rgba(7,5,9,0))}
+.tier h3{font-size:1.4rem}
+.price{font:800 2.4rem var(--serif);margin:8px 0 14px}
+.price small{font:400 .95rem var(--sans);color:var(--mut)}
+.tier ul{margin:0 0 22px;padding-left:1.1rem;color:var(--mut);flex:1}
+.tier label{display:block;font-size:.95rem;color:var(--mut);margin-bottom:6px}
+select,input{width:100%;min-height:44px;padding:0 2px;border-radius:0;border:0;border-bottom:1px solid rgba(255,255,255,.5);background:transparent;color:var(--ink);font:400 1rem var(--sans)}
+select:focus,input:focus{outline:none;border-bottom-color:#ffd23d;box-shadow:0 1px 0 0 #ffd23d}
+select option{background:#120c18}
+.tier select{margin-bottom:14px}
+.visit address{font-style:normal;font-size:1.2rem;line-height:1.7}
+.visit .grid{margin-top:26px}
+.visit .grid div{position:relative}
+.visit .grid div::before{content:"";position:absolute;inset:-14% -10%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse closest-side,rgba(7,5,9,.5),rgba(7,5,9,0))}
+.visit h3{font-size:1.15rem;margin-bottom:6px}
+.visit .grid p{color:var(--mut);font-size:1rem}
+
+footer{position:relative;z-index:1;padding:34px 0 44px;text-shadow:0 1px 12px rgba(7,5,9,.95)}
+footer::before{content:"";position:absolute;left:8%;right:8%;top:0;height:1px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.3),rgba(255,255,255,0))}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between;align-items:center}
+footer small{color:var(--mut)}
+
+dialog{width:min(440px,calc(100vw - 32px));padding:0;border:0;background:transparent;color:var(--ink);text-shadow:0 1px 3px rgba(7,5,9,.85),0 2px 22px rgba(7,5,9,.95)}
+dialog::backdrop{background:rgba(3,2,5,.78)}
+.dlg{padding:26px}
+.dlg h2{font-size:1.7rem}
+.dlg label{display:block;margin:14px 0 6px;font-size:.95rem;color:var(--mut)}
+.dlg .row{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+#sum{color:var(--acc);font-weight:600}
+
+/* sensory layer: sound toggle, skip link */
+.cta{grid-area:cta;display:flex;align-items:center;gap:4px}
+.snd{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 8px;border:0;background:none;color:var(--ink);font:500 .85rem var(--sans);cursor:pointer;white-space:nowrap}
+.snd i{width:9px;height:9px;border-radius:50%;background:#6b5f78;box-shadow:0 0 0 0 rgba(255,61,154,0);transition:background .4s,box-shadow .4s}
+.snd[aria-pressed=true] i{background:var(--acc);box-shadow:0 0 12px 2px rgba(255,61,154,.7)}
+.snd[aria-pressed=false] i{animation:sndcall 2.6s ease-in-out infinite}
+.snd:hover span,.snd:focus-visible span{text-decoration:underline;text-underline-offset:4px}
+@keyframes sndcall{0%,100%{box-shadow:0 0 0 0 rgba(255,61,154,.55)}60%{box-shadow:0 0 0 7px rgba(255,61,154,0)}}
+@media(min-width:480px){.snd{font-size:.95rem;padding:0 12px}}
+@media(max-width:479px){.mark{font-size:1.15rem}.nav .btn{padding:0 14px}}
+.skip{position:fixed;left:8px;top:-64px;z-index:30;background:#ffd23d;color:#16030d;padding:10px 16px;border-radius:8px;font-weight:600;text-decoration:none}
+.skip:focus{top:8px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.patch i{animation:none}.btn{transition:none}#bg{transition:none}.snd i{animation:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#about">Skip to content</a>
+<canvas id="bg" aria-hidden="true"></canvas>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="mark" href="#top"><i></i>Nightbloom</a>
+    <ul class="links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#programme">Programme</a></li>
+      <li><a href="#zones">Zones</a></li>
+      <li><a href="#visit">Visit</a></li>
+    </ul>
+    <div class="cta">
+      <button class="snd" id="snd" type="button" aria-pressed="false" aria-label="Sound"><i aria-hidden="true"></i><span aria-hidden="true">Turn sound on</span></button>
+      <a class="btn" href="#tickets">Tickets</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero" id="top">
+    <h1 class="sr">Nightbloom</h1>
+    <canvas id="hero" aria-hidden="true"></canvas>
+    <div class="hero-copy">
+      <div class="wrap">
+        <p>A night garden of light, scent and slow music. Twelve evenings in March, open until midnight.</p>
+        <div class="row">
+          <a class="btn" href="#tickets">Get tickets</a>
+          <a class="btn ghost" href="#programme">See the programme</a>
+        </div>
+        <p class="hint">Touch the petals. Tap to let one bloom.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="about">
+    <div class="wrap">
+      <h2>A garden that wakes at dusk</h2>
+      <p class="lead">When the sun goes down, the beds, paths and glasshouses fill with moving colour. Walk through it, lean on it, and it parts around you, then slowly closes again behind.</p>
+      <ul class="facts">
+        <li>12 evenings<span>5 to 16 March</span></li>
+        <li>4 zones<span>from corridor to pond</span></li>
+        <li>Open until midnight<span>last entry 23:00</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec" id="programme">
+    <div class="wrap">
+      <div class="phead"><canvas id="ph" aria-hidden="true"></canvas><h2 class="sr">Programme</h2></div>
+      <ul class="prog">
+        <li><span class="d">Fri 5 Mar</span><div class="t"><h3>Opening lantern walk</h3><p>The first lights come on, one bed at a time.</p></div><time>19:30</time></li>
+        <li><span class="d">Sat 6 Mar</span><div class="t"><h3>The gathering</h3><p>A slow hour where the whole field turns colour together.</p></div><time>20:00</time></li>
+        <li><span class="d">Sun 7 Mar</span><div class="t"><h3>Soft-light picnic</h3><p>Blankets on the lawn, quiet music, warm drinks.</p></div><time>19:00</time></li>
+        <li><span class="d">Fri 12 Mar</span><div class="t"><h3>The long corridor after dark</h3><p>A late walk through the densest zone, no talking required.</p></div><time>21:00</time></li>
+        <li><span class="d">Sat 13 Mar</span><div class="t"><h3>Night pollen sound bath</h3><p>Lie back in the glasshouse and listen to the light.</p></div><time>20:30</time></li>
+        <li><span class="d">Sun 14 Mar</span><div class="t"><h3>Closing bloom</h3><p>Every zone at full colour, then a gentle fade to black.</p></div><time>20:00</time></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec" id="zones">
+    <div class="wrap">
+      <h2>Four places to get lost in</h2>
+      <div class="grid">
+        <article class="zone"><div class="patch" style="--a:#ff2e93;--b:#ff9a1f;--c:#ffd23d"><i></i><i></i><i></i></div><h3>The Petal Corridor</h3><p>Walls and floor wrapped in colour that scatters at a touch.</p></article>
+        <article class="zone"><div class="patch" style="--a:#18d6c4;--b:#2f5bff;--c:#9be22b"><i></i><i></i><i></i></div><h3>The Painted Field</h3><p>A wide lawn of shifting patches, like a landscape still being painted.</p></article>
+        <article class="zone"><div class="patch" style="--a:#2f5bff;--b:#ff2e93;--c:#18d6c4"><i></i><i></i><i></i></div><h3>Lantern Pond</h3><p>Slow ripples of light drifting across black water.</p></article>
+        <article class="zone"><div class="patch" style="--a:#ffd23d;--b:#9be22b;--c:#ff2e93"><i></i><i></i><i></i></div><h3>The Pollen Room</h3><p>A warm glasshouse where colour hangs in the air and sound moves it.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="tickets">
+    <div class="wrap">
+      <h2>Tickets</h2>
+      <p class="lead" style="margin-bottom:28px">Sample prices. Children under six enter free.</p>
+      <div class="grid">
+        <div class="tier"><h3>Single night</h3><div class="price">$24 <small>per person</small></div><ul><li>One evening, any date</li><li>All four zones</li><li>Last entry 23:00</li></ul><label for="q1">Tickets</label><select id="q1"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select><button class="btn" type="button" data-tier="Single night">Reserve</button></div>
+        <div class="tier"><h3>Two nights</h3><div class="price">$40 <small>per person</small></div><ul><li>Two evenings, any dates</li><li>Priority entry after 20:00</li><li>A hot drink each night</li></ul><label for="q2">Tickets</label><select id="q2"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select><button class="btn" type="button" data-tier="Two nights">Reserve</button></div>
+        <div class="tier"><h3>Garden pass</h3><div class="price">$65 <small>per person</small></div><ul><li>Every evening of the run</li><li>The sound bath included</li><li>Bring a guest on opening night</li></ul><label for="q3">Tickets</label><select id="q3"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select><button class="btn" type="button" data-tier="Garden pass">Reserve</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec visit" id="visit">
+    <div class="wrap">
+      <h2>Visit</h2>
+      <address>Harrow Glasshouse Gardens<br>12 Lantern Lane, Sampletown<br>Sample address, not a real place</address>
+      <div class="grid">
+        <div><h3>Hours</h3><p>Gates open 18:30, last entry 23:00, close at midnight.</p></div>
+        <div><h3>Getting here</h3><p>A short walk from the Sample Street stop. Bikes welcome at the west gate.</p></div>
+        <div><h3>What to wear</h3><p>Dark clothes show the colour best. Paths are flat and step-free.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="mark" href="#top"><i></i>Nightbloom</a>
+    <small>Sample content</small>
+  </div>
+</footer>
+
+<dialog id="dlg" aria-labelledby="dt">
+  <div class="dlg">
+    <form id="rsv">
+      <h2 id="dt">Reserve tickets</h2>
+      <p id="sum"></p>
+      <label for="nm">Name</label><input id="nm" name="name" autocomplete="name" required>
+      <label for="em">Email</label><input id="em" name="email" type="email" autocomplete="email" required>
+      <div class="row"><button class="btn" type="submit">Confirm</button><button class="btn ghost" type="button" data-close>Cancel</button></div>
+    </form>
+    <div id="done" hidden>
+      <h2>Thank you</h2>
+      <p style="margin-top:10px"><span id="who"></span>, your request is noted. This is a sample site, so nothing was booked and no email was sent.</p>
+      <div class="row"><button class="btn" type="button" data-close>Close</button></div>
+    </div>
+  </div>
+</dialog>
+
+<script>
+{
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const NH = 36, CELL = 48, TAU = 6.2832;
+const PAL = [2, 3, 5, 8, 17, 19, 22, 30, 32, 34]; // hue steps of 10deg: orange, gold, lime, teal, cobalt, magenta
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+
+/* ---- sensory layer: generated sound (off until the nav toggle), haptics, tilt, dwell, idle ---- */
+const entered = true;
+const sbtn = document.getElementById('snd');
+const canVib = 'vibrate' in navigator;
+const buzz = ms => { if (entered && canVib) { try { navigator.vibrate(ms); } catch (e) {} } };
+const tilt = { on: false, x: 0, y: 0 }, ptr = { x: 0, y: 0 }, par = { x: 0, y: 0 }, dw = { a: 0, hit: false };
+let lastMove = performance.now(), lastInput = lastMove, ghost = null, nextIdleEv = 0, warmT = 0;
+const rnd = Math.random;
+
+const A = { ctx: null, on: false, bus: null, master: null, voices: [], warm: true, third: null, padLP: null, padPan: null };
+const PENT = [[0, 2, 4, 7, 9], [0, 3, 5, 7, 9]]; // major pentatonic (warm colours) / dorian pentatonic (cool colours)
+const noteF = k => { const sc = PENT[A.warm ? 0 : 1], oct = Math.floor(k / 5); return 146.83 * Math.pow(2, (sc[((k % 5) + 5) % 5] + 12 * oct) / 12); };
+
+const voice = (f, o) => {
+  const c = A.ctx;
+  if (!c || !A.on || c.state !== 'running') return;
+  const t0 = c.currentTime + (o.at || 0), dur = o.dur || 1, atk = o.atk || .005;
+  const g = c.createGain(), lp = c.createBiquadFilter(), pn = c.createStereoPanner();
+  lp.type = 'lowpass'; lp.frequency.value = o.lp || 8000;
+  g.gain.setValueAtTime(.0001, t0);
+  g.gain.linearRampToValueAtTime(o.vol, t0 + atk);
+  g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+  pn.pan.value = clamp(o.pan || 0, -1, 1);
+  const oscs = (o.part || [[1, 1]]).map(p => {
+    const os = c.createOscillator(), pg = c.createGain();
+    os.type = o.type || 'sine'; os.frequency.setValueAtTime(f * p[0], t0);
+    if (o.glide) os.frequency.exponentialRampToValueAtTime(f * p[0] * o.glide, t0 + dur * .8);
+    pg.gain.value = p[1]; os.connect(pg); pg.connect(lp); os.start(t0); os.stop(t0 + dur + .05);
+    return os;
+  });
+  lp.connect(g); g.connect(pn); pn.connect(A.bus);
+  if (o.free) return; // ambient chirps stay outside the polyphony cap
+  const v = { g, oscs };
+  A.voices.push(v);
+  oscs[0].onended = () => { const i = A.voices.indexOf(v); if (i >= 0) A.voices.splice(i, 1); };
+  while (A.voices.length > 12) { // steal the oldest
+    const old = A.voices.shift(), n = c.currentTime;
+    old.g.gain.cancelScheduledValues(n); old.g.gain.setTargetAtTime(0, n, .03);
+    old.oscs.forEach(os => { try { os.stop(n + .15); } catch (e) {} });
+  }
+};
+
+const cricket = () => {
+  setTimeout(cricket, 500 + rnd() * 2600);
+  if (!A.on || document.hidden) return;
+  const f = 4200 + rnd() * 1000, pan = rnd() * 1.8 - .9, n = 2 + ((rnd() * 4) | 0);
+  for (let i = 0; i < n; i++) voice(f, { free: 1, vol: .008 + rnd() * .004, dur: .06, atk: .008, pan, at: i * .075 });
+};
+
+const startAmbient = c => { // warm pad, its third glides with the colour mode
+  const lp = c.createBiquadFilter(), g = c.createGain(), pn = c.createStereoPanner();
+  lp.type = 'lowpass'; lp.frequency.value = 420; lp.Q.value = .4; g.gain.value = 0;
+  lp.connect(g); g.connect(pn); pn.connect(A.bus);
+  const mk = (type, f, gain) => { const o = c.createOscillator(), og = c.createGain(); o.type = type; o.frequency.value = f; og.gain.value = gain; o.connect(og); og.connect(lp); o.start(); return o; };
+  mk('triangle', 73.42, .5); mk('triangle', 73.9, .3); mk('sine', 110, .35); mk('sine', 146.83, .25); mk('triangle', 220.4, .07);
+  A.third = mk('triangle', A.warm ? 92.5 : 87.31, .3);
+  const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = .06; lg.gain.value = 140; lfo.connect(lg); lg.connect(lp.frequency); lfo.start();
+  g.gain.setTargetAtTime(.07, c.currentTime, 1.5);
+  A.padLP = lp; A.padPan = pn;
+  setTimeout(cricket, 1200);
+};
+
+const initAudio = () => {
+  if (A.ctx) return A.ctx;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return null;
+  const c = A.ctx = new AC();
+  A.master = c.createGain(); A.master.gain.value = 0;
+  A.bus = c.createGain();
+  const comp = c.createDynamicsCompressor(), dry = c.createGain(), wet = c.createGain(), conv = c.createConvolver();
+  dry.gain.value = .75; wet.gain.value = .55;
+  const L = (c.sampleRate * 3) | 0, buf = c.createBuffer(2, L, c.sampleRate);
+  for (let ch = 0; ch < 2; ch++) { const d = buf.getChannelData(ch); for (let i = 0; i < L; i++) d[i] = (rnd() * 2 - 1) * Math.pow(1 - i / L, 2.6); }
+  conv.buffer = buf;
+  A.bus.connect(dry); dry.connect(comp); A.bus.connect(conv); conv.connect(wet); wet.connect(comp);
+  comp.connect(A.master); A.master.connect(c.destination);
+  startAmbient(c);
+  return c;
+};
+
+const setSound = on => {
+  if (on && !initAudio()) on = false;
+  A.on = on;
+  sbtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  sbtn.lastChild.textContent = on ? 'Sound on' : 'Turn sound on';
+  if (!A.ctx) return;
+  const c = A.ctx, n = c.currentTime;
+  A.master.gain.cancelScheduledValues(n);
+  if (on) { c.resume(); A.master.gain.setTargetAtTime(.28, n, .15); }
+  else { A.master.gain.setTargetAtTime(0, n, .15); clearTimeout(A.sus); A.sus = setTimeout(() => { if (!A.on) c.suspend(); }, 700); }
+};
+sbtn.addEventListener('click', () => setSound(!A.on));
+document.addEventListener('visibilitychange', () => {
+  if (!A.ctx) return;
+  if (document.hidden) A.ctx.suspend(); else if (A.on) A.ctx.resume();
+});
+
+// glassy pluck: pitch from y, pan from x
+const pluck = (x, y, vol, at) => voice(noteF(5 + Math.round(clamp(1 - y / innerHeight, 0, 1) * 9)), {
+  vol, pan: x / innerWidth * 2 - 1, dur: 1.4, atk: .003, lp: 9000, at, part: [[1, 1], [2.01, .35], [4.17, .12]]
+});
+// regathering: a soft rising swell
+const swell = peak => {
+  const v = clamp(peak / 90, .35, 1) * .05;
+  voice(noteF(5), { type: 'triangle', vol: v, dur: 2, atk: .8, lp: 1400, glide: 1.5, part: [[1, 1], [2, .3]] });
+  voice(noteF(7), { type: 'sine', vol: v * .6, dur: 2.2, atk: .9, lp: 1800, glide: 1.5 });
+};
+// click bloom: celesta-like arpeggio
+const bloomSnd = (x, y, soft) => {
+  const k0 = 3 + Math.round(clamp(1 - y / innerHeight, 0, 1) * 5), pan = x / innerWidth * 2 - 1, v = soft ? .02 : .05;
+  [0, 2, 3, 5, 7].forEach((d, i) => voice(noteF(k0 + d), { vol: v, pan, dur: 1.8, atk: .004, lp: 10000, at: i * .07, part: [[1, 1], [2, .3], [4, .1]] }));
+};
+// petals disturbed by the pointer: density follows how many are moved
+const sndDis = (st, n, x, y, sp, t) => {
+  if (!A.on) { st.peak = 0; return; }
+  if (n > 3 && sp > 2.5) {
+    st.peak = Math.max(st.peak, n); st.z = 0;
+    if (t - st.last > 85) {
+      st.last = t;
+      const cnt = n > 60 ? 3 : n > 25 ? 2 : 1;
+      for (let j = 0; j < cnt; j++) pluck(x, y + (rnd() - .5) * 120, clamp(.02 + n * .0007, .02, .07), j * .045);
+    }
+  } else if (n <= 3 && st.peak > 14) {
+    if (++st.z > 24) { swell(st.peak); st.peak = 0; st.z = 0; }
+  }
+};
+// dwell: sustained chord while the petals form a flower
+let dv = null, dwLast = 0;
+const dwellSnd = a => {
+  const c = A.ctx;
+  if (!c) return;
+  if (a > .08 && A.on && !dv) {
+    const g = c.createGain(), lp = c.createBiquadFilter();
+    g.gain.value = 0; lp.type = 'lowpass'; lp.frequency.value = 1100;
+    const os = [0, 2, 4].map(k => { const o = c.createOscillator(); o.type = 'triangle'; o.frequency.value = noteF(k + 5); o.connect(lp); o.start(); return o; });
+    lp.connect(g); g.connect(A.bus); dv = { g, os };
+  }
+  if (!dv) return;
+  if (a < .02 || !A.on) {
+    const v = dv; dv = null; dwLast = 0;
+    v.g.gain.setTargetAtTime(0, c.currentTime, .4);
+    setTimeout(() => v.os.forEach(o => { try { o.stop(); } catch (e) {} }), 1800);
+    return;
+  }
+  if (Math.abs(a - dwLast) < .02) return;
+  dwLast = a;
+  dv.g.gain.setTargetAtTime(a * .05, c.currentTime, .4);
+};
+
+const onTilt = e => {
+  if (e.gamma == null) return;
+  tilt.on = true; tilt.x = clamp(e.gamma / 35, -1, 1); tilt.y = clamp((e.beta - 50) / 35, -1, 1);
+};
+// straight in, sound off: iOS only grants tilt from a gesture, so ask on the first touch
+{
+  const D = window.DeviceOrientationEvent;
+  if (D && typeof D.requestPermission === 'function') addEventListener('pointerdown', () => { D.requestPermission().then(r => { if (r === 'granted') addEventListener('deviceorientation', onTilt, { passive: true }); }).catch(() => {}); }, { once: true });
+  else if (D) addEventListener('deviceorientation', onTilt, { passive: true });
+}
+
+// per-frame: dwell, tilt/pointer parallax, sound state, idle events (called from the render loop)
+const warmth = t => {
+  let w = 0;
+  for (let b = 0; b < 32; b++) w += Math.cos(((PAL[clamp(((b / 32) * 7) | 0, 0, 9)] + 7 * Math.sin(t * .00031 + b * .45)) * 10 - 45) * Math.PI / 180);
+  return w / 32; // colour drift: ~.10 (cool) to ~.18 (warm)
+};
+const sense = (t, dt) => {
+  const now = performance.now();
+  const here = P.x > -999 && !ghost;
+  const still = here && now - lastMove > 1000;
+  dw.a += ((still ? 1 : 0) - dw.a) * Math.min(1, dt / (still ? 1100 : 500));
+  if (dw.a < .002) dw.a = 0;
+  if (dw.a > .5 && !dw.hit) { dw.hit = true; buzz(10); } else if (dw.a < .2) dw.hit = false;
+  dwellSnd(dw.a);
+  // parallax: phone tilt, else pointer
+  const tx = tilt.on ? tilt.x : ptr.x, ty = tilt.on ? tilt.y : ptr.y, e = Math.min(1, dt / 260);
+  par.x += (tx - par.x) * e; par.y += (ty - par.y) * e;
+  heroEl.style.transform = 'translate3d(' + (-par.x * 6).toFixed(2) + 'px,' + (-par.y * 4).toFixed(2) + 'px,0)';
+  bgEl.style.transform = 'translate3d(' + (-par.x * 16).toFixed(2) + 'px,' + (-par.y * 12).toFixed(2) + 'px,0)';
+  // colour drift picks the mode
+  if (t - warmT > 500) {
+    warmT = t;
+    const w = warmth(t), was = A.warm;
+    if (w > .145) A.warm = true; else if (w < .135) A.warm = false;
+    if (A.third && was !== A.warm) A.third.frequency.setTargetAtTime(A.warm ? 92.5 : 87.31, A.ctx.currentTime, 2.5);
+  }
+  if (A.on && A.padLP) {
+    const n = A.ctx.currentTime;
+    A.padLP.frequency.setTargetAtTime(380 + Math.min(P.s, 60) * 14 + clamp(sY / (innerHeight * 4), 0, 1) * 500, n, .3);
+    A.padPan.pan.setTargetAtTime(par.x * .6, n, .3);
+  }
+  // idle: the garden keeps blooming and drifting on its own
+  if (ghost) {
+    const k = (now - ghost.t0) / ghost.dur;
+    if (k >= 1) { ghost = null; P.x = P.y = -9999; }
+    else { P.x = ghost.x0 + (ghost.x1 - ghost.x0) * k; P.y = ghost.y0 + (ghost.y1 - ghost.y0) * k; P.s = 14; P.clear = 0; }
+  } else if (entered && now - lastInput > 4500 && now > nextIdleEv) {
+    nextIdleEv = now + 4500 + rnd() * 4000;
+    if (heroF.on && rnd() < .6) heroF.burst(innerWidth * (.2 + rnd() * .6), innerHeight * (.2 + rnd() * .45) - heroEl.getBoundingClientRect().top, true);
+    else if (P.x < -999) ghost = { t0: now, dur: 1400, x0: innerWidth * (.15 + rnd() * .3), y0: innerHeight * (.2 + rnd() * .6), x1: innerWidth * (.55 + rnd() * .3), y1: innerHeight * (.2 + rnd() * .6) };
+  }
+};
+const noteInput = e => { lastInput = lastMove = performance.now(); ghost = null; if (e) { ptr.x = e.clientX / innerWidth * 2 - 1; ptr.y = e.clientY / innerHeight * 2 - 1; } };
+addEventListener('pointermove', noteInput, { passive: true });
+addEventListener('pointerdown', e => {
+  noteInput(e);
+  buzz(e.target.id === 'hero' ? 16 : 8);
+  if (reduce && e.target.id === 'hero') bloomSnd(e.clientX, e.clientY, false); // reduced motion: sound only
+}, { passive: true });
+addEventListener('scroll', () => { lastInput = performance.now(); }, { passive: true });
+
+// sprite atlas: one glowing petal per hue
+const atlas = document.createElement('canvas');
+atlas.width = NH * CELL; atlas.height = CELL;
+{
+  const c = atlas.getContext('2d');
+  for (let i = 0; i < NH; i++) {
+    const h = i * 10;
+    c.save(); c.translate(i * CELL, 0);
+    c.beginPath(); c.moveTo(9, 24); c.bezierCurveTo(13, 11, 36, 10, 40, 24); c.bezierCurveTo(36, 38, 13, 37, 9, 24); c.closePath();
+    c.shadowColor = 'hsla(' + h + ',100%,55%,.9)'; c.shadowBlur = 7;
+    const g = c.createLinearGradient(9, 0, 40, 0);
+    g.addColorStop(0, 'hsl(' + h + ',95%,45%)'); g.addColorStop(1, 'hsl(' + (h + 14) + ',100%,68%)');
+    c.fillStyle = g; c.fill();
+    c.shadowBlur = 0; c.beginPath(); c.ellipse(26, 24, 9, 3.2, 0, 0, TAU);
+    c.fillStyle = 'hsla(' + (h + 20) + ',100%,90%,.45)'; c.fill();
+    c.restore();
+  }
+}
+
+const P = { x: -9999, y: -9999, s: 0, clear: 0 };
+let sY = 0, kick = 0, hidden = document.hidden, raf = 0, last = 0;
+const fields = [];
+
+const makeField = (canvas, o) => {
+  const ctx = canvas.getContext('2d');
+  let W = 0, H = 0, dpr = 1, N = 0, R = 100, ox = 0, oy = 0, still = false;
+  let hx, hy, x, y, vx, vy, rb, sz, ph, hb, bk, kk, dep;
+  const B = o.burst ? 260 : 0;
+  const bx = new Float32Array(B), by = new Float32Array(B), bvx = new Float32Array(B), bvy = new Float32Array(B);
+  const bl = new Float32Array(B), br = new Float32Array(B), bs = new Float32Array(B), bh = new Uint8Array(B);
+  let bp = 0, lastBurst = -1e9;
+  const shift = new Float32Array(32);
+  const f = { on: false, o };
+
+  f.measure = () => { const r = canvas.getBoundingClientRect(); ox = r.left; oy = r.top; };
+
+  f.build = () => {
+    W = canvas.clientWidth; H = canvas.clientHeight;
+    if (!W || !H) { N = 0; return; }
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    N = o.count(W);
+    R = o.radius(W);
+    hx = new Float32Array(N); hy = new Float32Array(N); x = new Float32Array(N); y = new Float32Array(N);
+    vx = new Float32Array(N); vy = new Float32Array(N); rb = new Float32Array(N); sz = new Float32Array(N);
+    ph = new Float32Array(N); hb = new Uint8Array(N); bk = new Uint8Array(N); kk = new Float32Array(N);
+    dep = o.par ? new Float32Array(N) : null;
+    let nText = 0, sizeBase = o.size ? o.size(W) : 9, cx = W / 2, cy = H * (o.cy || .5), idx = null, cnt = 0;
+    if (o.text) {
+      const off = document.createElement('canvas'); off.width = W; off.height = H;
+      const oc = off.getContext('2d', { willReadFrequently: true });
+      const lines = (o.split && W < 520) ? [o.text.slice(0, 5), o.text.slice(5)] : [o.text];
+      oc.font = '800 100px ' + o.font;
+      let mw = 1; for (const l of lines) mw = Math.max(mw, oc.measureText(l).width);
+      const px = Math.min(100 * W * o.wFrac / mw, H * o.hFrac / lines.length);
+      oc.font = '800 ' + px + 'px ' + o.font;
+      const left = o.align === 'left';
+      oc.textAlign = left ? 'left' : 'center'; oc.textBaseline = 'middle'; oc.fillStyle = '#fff';
+      const tx = left ? px * 0.08 : W / 2;
+      lines.forEach((l, i) => oc.fillText(l, tx, cy + (i - (lines.length - 1) / 2) * px * 0.98));
+      const d = oc.getImageData(0, 0, W, H).data;
+      for (let i = 3; i < d.length; i += 4) if (d[i] > 128) cnt++;
+      idx = new Uint32Array(cnt);
+      for (let i = 3, n = 0; i < d.length; i += 4) if (d[i] > 128) idx[n++] = (i - 3) >> 2;
+      if (cnt) {
+        nText = Math.floor(N * (1 - o.scatter));
+        sizeBase = clamp(Math.sqrt(cnt / nText) * o.sizeK, 4.5, 15);
+      }
+      if (left) cx = W * 0.4;
+    }
+    for (let i = 0; i < N; i++) {
+      if (i < nText) {
+        const p = idx[(Math.random() * cnt) | 0];
+        hx[i] = (p % W) + (Math.random() - .5) * 1.4; hy[i] = ((p / W) | 0) + (Math.random() - .5) * 1.4;
+        sz[i] = sizeBase * (0.65 + Math.random() * 0.7);
+      } else if (o.text) {
+        const gx = (Math.random() + Math.random() + Math.random() - 1.5) / 1.5, gy = (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
+        hx[i] = clamp(cx + gx * W * 0.58, 0, W); hy[i] = clamp(cy + gy * H * 0.52, 0, H);
+        sz[i] = sizeBase * (0.5 + Math.random() * 0.8);
+      } else {
+        hx[i] = Math.random() * W; hy[i] = Math.random() * H;
+        sz[i] = sizeBase * (0.6 + Math.random() * 0.9);
+      }
+      const reg = (hx[i] / W) * 7 + Math.random() * 4;
+      hb[i] = PAL[clamp(reg | 0, 0, PAL.length - 1)];
+      bk[i] = Math.min(31, (hx[i] / W * 32) | 0);
+      ph[i] = Math.random(); rb[i] = Math.random() * TAU;
+      kk[i] = o.k * (0.7 + Math.random() * 0.6);
+      if (dep) dep[i] = 0.12 + Math.random() * 0.5;
+      if (reduce || o.par) { x[i] = hx[i]; y[i] = hy[i]; }
+      else { x[i] = Math.random() * W; y[i] = Math.random() * H; } // intro: petals gather into the word
+    }
+    still = false;
+    if (reduce) f.tick(1000, 0);
+  };
+
+  f.burst = (cx, cy, soft) => {
+    const n = 44;
+    for (let i = 0; i < n; i++) {
+      const j = bp; bp = (bp + 1) % B;
+      const a = i / n * TAU + Math.random() * 0.3, s = 2 + Math.random() * 6;
+      bx[j] = cx; by[j] = cy; bvx[j] = Math.cos(a) * s; bvy[j] = Math.sin(a) * s;
+      bl[j] = 1; br[j] = a; bs[j] = 10 + Math.random() * 10; bh[j] = PAL[(Math.random() * PAL.length) | 0];
+    }
+    lastBurst = performance.now();
+    if (o.snd) bloomSnd(cx + ox, cy + oy, soft);
+  };
+
+  f.tick = (t, dt) => {
+    if (!N) return;
+    const k = Math.min(dt / 16.7, 2.2), dmp = 1 - 0.13 * k;
+    const px = P.x - ox, py = P.y - oy, sp = P.s;
+    const dwa = o.dwell ? dw.a : 0, gr = 60 + 190 * dwa, gr2 = gr * gr, FR = 40 + 110 * dwa; // dwell flower
+    let dis = 0, dsx = 0, dsy = 0;
+    const rr = R * (1 + Math.min(sp / 35, 1.5)), rr2 = rr * rr, S = (2.4 + Math.min(sp, 70) * 0.14) * (1 - dwa * .95);
+    const kc = o.kick ? kick : 0, sway = o.sway, par = dep !== null, hh = H + 80;
+    for (let b = 0; b < 32; b++) shift[b] = 7 * Math.sin(t * 0.00031 + b * 0.45); // ~20s colour drift
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (let i = 0; i < N; i++) {
+      const s1 = Math.sin(t * 0.0009 + ph[i] * TAU);
+      const tx = hx[i] + s1 * sway;
+      let ty = hy[i] + s1 * sway * 0.7;
+      if (par) {
+        ty = (((hy[i] - sY * dep[i]) % hh) + hh) % hh - 40;
+        if (Math.abs(ty - y[i]) > H * 0.5) { y[i] = ty; vy[i] = 0; }
+      }
+      let tx2 = tx;
+      const dx = x[i] - px, dy = y[i] - py, d2 = dx * dx + dy * dy;
+      if (dwa > .02 && d2 < gr2) { // petals gather around the still pointer into a slowly opening five-lobed flower
+        const th = ph[i] * TAU + t * .00012, u = (ph[i] * 7.3) % 1, rad = FR * (.2 + .8 * Math.abs(Math.cos(2.5 * th))) * (.3 + .7 * u);
+        tx2 = tx + (px + Math.cos(th) * rad - tx) * dwa; ty += (py + Math.sin(th) * rad - ty) * dwa;
+      }
+      let ax = (tx2 - x[i]) * kk[i], ay = (ty - y[i]) * kk[i];
+      if (d2 < rr2) {
+        dis++; dsx += x[i]; dsy += y[i];
+        const d = Math.sqrt(d2) + 0.01, q = 1 - d / rr, m = q * q * S / d;
+        ax += dx * m; ay += dy * m;
+      }
+      if (kc > 0.5) { ax += (ph[i] - 0.5) * kc * 0.05; ay += s1 * kc * 0.03; }
+      vx[i] = (vx[i] + ax * k) * dmp; vy[i] = (vy[i] + ay * k) * dmp;
+      x[i] += vx[i] * k; y[i] += vy[i] * k;
+      const r = rb[i] + s1 * 0.4 + (x[i] - hx[i]) * 0.015;
+      const c = Math.cos(r), s = Math.sin(r), cell = sz[i] * 1.6, h = cell / 2;
+      const hi = ((hb[i] + NH + shift[bk[i]]) | 0) % NH;
+      ctx.setTransform(c * dpr, s * dpr, -s * dpr, c * dpr, x[i] * dpr, y[i] * dpr);
+      ctx.drawImage(atlas, hi * CELL, 0, CELL, CELL, -h, -h, cell, cell);
+    }
+    if (o.snd) sndDis(f.ss || (f.ss = { peak: 0, z: 0, last: 0 }), dis, dis ? dsx / dis + ox : 0, dis ? dsy / dis + oy : 0, sp, t);
+    if (B && t - lastBurst < 1600) {
+      ctx.globalCompositeOperation = 'lighter';
+      for (let j = 0; j < B; j++) {
+        if (bl[j] <= 0) continue;
+        bx[j] += bvx[j] * k; by[j] += bvy[j] * k; bvx[j] *= 0.965; bvy[j] *= 0.965; bl[j] -= dt / 1300;
+        if (bl[j] <= 0) continue;
+        const c = Math.cos(br[j]), s = Math.sin(br[j]), cell = bs[j] * 1.6, h = cell / 2;
+        ctx.globalAlpha = Math.min(1, bl[j] * 1.4);
+        ctx.setTransform(c * dpr, s * dpr, -s * dpr, c * dpr, bx[j] * dpr, by[j] * dpr);
+        ctx.drawImage(atlas, bh[j] * CELL, 0, CELL, CELL, -h, -h, cell, cell);
+      }
+      ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    }
+  };
+  fields.push(f);
+  return f;
+};
+
+const heroEl = document.getElementById('hero');
+const heroF = makeField(heroEl, {
+  text: 'Nightbloom', font: "Fraunces, Georgia, serif", wFrac: .9, hFrac: .46, cy: .45, split: true,
+  scatter: .34, sizeK: 1.75, sway: 1.6, k: .014, burst: true, kick: true, snd: true, dwell: true,
+  count: W => W < 600 ? 1900 : W < 1000 ? 3600 : 5200, radius: W => clamp(W * .085, 62, 125)
+});
+const headF = makeField(document.getElementById('ph'), {
+  text: 'Programme', font: "Fraunces, Georgia, serif", wFrac: .9, hFrac: .95, cy: .5, align: 'left',
+  scatter: .28, sizeK: 1.7, sway: 1.4, k: .014, kick: true,
+  count: W => W < 600 ? 380 : 700, radius: () => 64
+});
+const bgF = makeField(document.getElementById('bg'), {
+  par: true, scatter: 1, sway: 9, k: .006, size: W => W < 700 ? 8 : 10, snd: true, dwell: true,
+  count: W => W < 700 ? 160 : 420, radius: () => 90
+});
+const hero = document.getElementById('top'), bgEl = document.getElementById('bg');
+const real = [heroF, headF, bgF];
+
+const frame = t => {
+  raf = 0;
+  let any = false;
+  for (let i = 0; i < real.length; i++) if (real[i].on) { any = true; break; }
+  if (hidden || !any) return;
+  const dt = Math.min(t - (last || t), 50); last = t;
+  if (P.clear && t > P.clear) { P.x = P.y = -9999; P.clear = 0; }
+  sense(t, dt);
+  P.s *= 0.92; kick *= 0.9;
+  for (let i = 0; i < real.length; i++) if (real[i].on) real[i].tick(t, dt);
+  raf = requestAnimationFrame(frame);
+};
+const wake = () => { if (!raf && !reduce && !hidden) { last = 0; raf = requestAnimationFrame(frame); } };
+
+const buildAll = () => { for (const f of real) { f.build(); f.measure(); } wake(); };
+if (!reduce) {
+  addEventListener('pointermove', e => {
+    if (P.x > -999) P.s = P.s * 0.5 + Math.hypot(e.clientX - P.x, e.clientY - P.y) * 0.5;
+    P.x = e.clientX; P.y = e.clientY; P.clear = 0;
+  }, { passive: true });
+  addEventListener('pointerdown', e => {
+    P.x = e.clientX; P.y = e.clientY;
+    if (e.pointerType !== 'mouse') P.clear = performance.now() + 260;
+    if (e.target === heroEl) { const r = heroEl.getBoundingClientRect(); heroF.burst(e.clientX - r.left, e.clientY - r.top); }
+    wake();
+  }, { passive: true });
+  addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') P.clear = performance.now() + 260; }, { passive: true });
+  addEventListener('pointercancel', () => { P.x = P.y = -9999; }, { passive: true });
+  document.documentElement.addEventListener('mouseleave', () => { P.x = P.y = -9999; });
+}
+let ly = 0;
+addEventListener('scroll', () => {
+  const y = scrollY; kick = Math.min(kick + Math.abs(y - ly), 120); ly = y; sY = y;
+  for (const f of real) if (f.on) f.measure();
+  wake();
+}, { passive: true });
+
+let rt = 0, lw = innerWidth, lh = innerHeight;
+addEventListener('resize', () => {
+  clearTimeout(rt);
+  rt = setTimeout(() => {
+    if (innerWidth !== lw || Math.abs(innerHeight - lh) > 150) { lw = innerWidth; lh = innerHeight; buildAll(); }
+    else for (const f of real) f.measure();
+  }, 200);
+});
+document.addEventListener('visibilitychange', () => { hidden = document.hidden; wake(); });
+
+if (!reduce && 'IntersectionObserver' in window) {
+  const io = new IntersectionObserver(es => {
+    for (const e of es) { const f = e.target._f; f.on = e.isIntersecting; if (f.on) f.measure(); }
+    wake();
+  }, { rootMargin: '120px' });
+  for (const [f, el] of [[heroF, heroEl], [headF, document.getElementById('ph')]]) { el._f = f; io.observe(el); }
+  const io2 = new IntersectionObserver(es => {
+    const on = es[0].intersectionRatio < 0.9;
+    bgF.on = on; bgEl.classList.toggle('on', on); wake();
+  }, { threshold: [0, .5, .9, 1] });
+  io2.observe(hero);
+} else { bgEl.classList.add('on'); } // reduced motion: static layers only
+
+const start = () => { buildAll(); };
+const fontsReady = (document.fonts && document.fonts.load)
+  ? Promise.race([document.fonts.load('800 100px Fraunces'), new Promise(r => setTimeout(r, 2500))]).catch(() => {})
+  : Promise.resolve();
+fontsReady.then(start); // the petals gather as the page loads
+
+// tickets dialog
+const dlg = document.getElementById('dlg'), form = document.getElementById('rsv'), done = document.getElementById('done');
+const sum = document.getElementById('sum'), who = document.getElementById('who');
+document.querySelectorAll('[data-tier]').forEach(b => b.addEventListener('click', () => {
+  const q = b.closest('.tier').querySelector('select').value;
+  form.reset(); form.hidden = false; done.hidden = true;
+  sum.textContent = b.dataset.tier + ', ' + q + (q === '1' ? ' ticket' : ' tickets') + ' (sample prices)';
+  if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+}));
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  who.textContent = document.getElementById('nm').value.trim() || 'Friend';
+  form.hidden = true; done.hidden = false;
+});
+dlg.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => dlg.close ? dlg.close() : dlg.removeAttribute('open')));
+dlg.addEventListener('click', e => { if (e.target === dlg && dlg.close) dlg.close(); });
+}
+</script>
+</body>
+</html>

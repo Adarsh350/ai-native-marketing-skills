@@ -1,0 +1,5 @@
+[
+  {"action": "wait", "waitMs": 400},
+  {"action": "click", "selector": "#go", "waitMs": 600},
+  {"action": "scroll", "selector": "#c", "waitMs": 600}
+]

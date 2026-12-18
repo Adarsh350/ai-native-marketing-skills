@@ -1,0 +1,40 @@
+.stage { position: relative; isolation: isolate; overflow: hidden; }
+.plate, .rig, .spot { position: absolute; inset: 0; }
+.plate > * { width: 100%; height: 100%; object-fit: cover; }
+.plate { transition: opacity 600ms; }
+.rig { width: 100%; height: 100%; opacity: 0; transition: opacity 600ms; pointer-events: none; }
+.stage[data-state='rig'] .rig { opacity: 1; }
+.rig[data-mode='additive'] { mix-blend-mode: screen; }
+/* plate mode: the rig redraws the plate relit, so the DOM plate and the CSS spot step aside once it is live */
+.stage[data-state='rig'][data-mode='plate'] .spot { display: none; }
+.stage[data-state='rig'][data-mode='plate'] .plate { opacity: 0; }
+.content { position: relative; z-index: 1; }
+
+/* The pool of light. Dimmer at scroll 0, deeper by the host end. No grain or haze: add only if the subject calls for it. */
+.spot {
+  background: radial-gradient(var(--spot-rx) var(--spot-ry) at var(--mx) var(--my), transparent 0, transparent var(--spot-core), var(--spot-shade) 100%); /* slop-ok: S28 signature, the pool of light shading the plate */
+  opacity: calc(var(--dim0) + (var(--dim1) - var(--dim0)) * var(--p));
+  pointer-events: none;
+}
+
+/* The heading is lit by the same light. The ::after box must equal the heading box, so the heading needs
+   padding: 0 (put padding on a wrapper). The alt text ("/ ''") keeps the duplicate out of the accessibility
+   tree; a browser without it drops the layer and the plain heading remains. */
+.headline { position: relative; padding: 0; }
+.headline::after {
+  content: attr(data-lit) / '';
+  position: absolute;
+  inset: 0;
+  color: var(--lit-color);
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(circle var(--lit-r) at var(--tx, 50%) var(--ty, 50%), #000, transparent); /* slop-ok: S03, S28 mask luminance, not a colour */
+  mask-image: radial-gradient(circle var(--lit-r) at var(--tx, 50%) var(--ty, 50%), #000, transparent); /* slop-ok: S03, S28 mask luminance, not a colour */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rig, .plate { transition: none; }
+}
+@media (forced-colors: active) {
+  .spot, .rig, .headline::after { display: none; }
+  .stage[data-state='rig'][data-mode='plate'] .plate { opacity: 1; }
+}
